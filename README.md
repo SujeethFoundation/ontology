@@ -142,21 +142,33 @@ Merging the pull request is the approval, and it deploys like any other change t
 
 What it does, in order:
 
-1. Groups the week's missed questions (out of scope, no good results, asked to clarify) by meaning. Service failures are never
-   misses. A group needs at least 3 misses on at least 2 different days.
+1. Reads the seven complete UTC days before the run (today is excluded because it is still being written, so consecutive weeks
+   never overlap) and groups the missed questions (out of scope, no good results, asked to clarify) by meaning. Service failures
+   are never misses. A group needs at least 3 misses on at least 2 different days. A question that missed with nothing matched
+   but now names exactly one concept in this repo's ontology was fixed by an earlier change and is left out.
 2. Asks a model whether each group is `on_topic`, `off_topic` or `borderline`. Off-topic groups are dropped (and their questions
    added to `tests/ontology_negative.jsonl` inside a real pull request). Borderline groups are listed for you to decide.
-3. Finds the nearest concepts, runs a search for the questions to see what pages exist, and asks the model for judgments (does a
-   concept fit, do the pages answer). **Code, not the model, picks the action:** a question phrase for the fitting concept
-   (`query_phrases`, which only helps questions match), an alias in the rare case the wording is another name for it (capped at 3
-   a week, and marked in the report because aliases change page tagging), or a `content_gaps` entry when the pages do not
-   answer. A group no concept fits is listed as a possible new concept and is never applied.
+3. Finds candidate concepts, the ones the search service matched for those questions first and then the nearest by meaning,
+   runs a search for the questions to see what pages exist, and asks the model for judgments (does a concept fit, do the pages
+   answer). **Code, not the model, picks the action:** a question phrase for the fitting concept (`query_phrases`, which only
+   helps questions match), an alias in the rare case the wording is another name for it (capped at 3 a week, and marked in the
+   report because aliases change page tagging), or a `content_gaps` entry when the pages do not answer. When the service
+   matched the concept for at least half the misses and most of them ended in no good results, the wording already reached the
+   concept, so no phrase is proposed: it is a content gap, found from the log alone, with or without the search secrets below.
+   A group no concept fits is listed as a possible new concept and is never applied.
 4. Checks each change before it goes in: **replay** (the group's own questions match the concept better than before, using the mcp
    repo's real `local_concept_hits`), **regression** (`tests/ontology_regression.jsonl`), **negative set**
    (`tests/ontology_negative.jsonl`: questions that must not start matching), a collision check against every concept's names
    and phrases, and this repo's test suite. A change that fails any of them is left out and listed under the rejected proposals.
 5. Bumps the patch version and `last_updated`, adds a `CHANGELOG.md` entry, and writes `reports/ontology-feedback-DATE.md`,
-   which is also the pull request description.
+   which is also the pull request description. The report includes the miss rate by ontology version (the counts carry the
+   version they were made under), so a change that was merged and deployed can be seen to help or not.
+
+The log is a contract between two repos. The mcp repo's `outcome_log.py` writes it; this miner reads it. If a row or count is
+not shaped as the writer promises, the run fails and says so, rather than finishing quietly with no pull request.
+`tests/test_outcome_log_contract.py` runs the real writer against in-memory tables and gives the miner what it wrote; it runs
+in the weekly workflow (which checks out mcp) and locally with `MCP_REPO_PATH` set. Merge and deploy the mcp change that adds
+the log before this one.
 
 Replay covers only the MCP server's local keyword matcher. Questions it passes to the model cannot be replayed deterministically,
 so a change that helps only those is judged on the model's reasoning and the report says so.
@@ -168,7 +180,7 @@ Secrets (repository settings, Secrets and variables, Actions). The job fails and
 | `OUTCOME_LOG_CONNECTION` | Storage connection string for the account holding `mcpoutcomes`. Use a read-only one (a SAS with read and list on tables) |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY` | The embeddings resource (deployment `sf-embeddings`, 1,536 dimensions, as search uses) |
 | `MINER_MODEL_ENDPOINT`, `MINER_MODEL_API_KEY` | The model for the two judgments. `MINER_MODEL_NAME` defaults to `gpt-6-luna` |
-| `WEBSEARCH_URL`, `WEBSEARCH_FUNCTION_KEY` | Optional. Without them the job proposes phrases but never a content gap, because it cannot see what pages exist |
+| `WEBSEARCH_URL`, `WEBSEARCH_FUNCTION_KEY` | Optional. They let the job see what pages exist for a group. Without them it still finds content gaps the log shows (a concept matched, no good results) but cannot tell when the pages now answer, so it cannot rule a gap out |
 
 Also turn on Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". Run it by hand from the
 Actions tab (`dry_run` prints the report and changes nothing). Locally: `pip install -r tools/requirements.txt`, check out the mcp

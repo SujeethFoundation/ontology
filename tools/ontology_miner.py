@@ -1,8 +1,16 @@
 """Weekly ontology feedback miner.
 
-Reads last week's anonymous question outcomes (written by the MCP server's outcome log), groups the misses into clusters of
-similar questions, and turns the clusters that matter into a reviewable change to ontology/ontology.json plus a short report.
-A person approves by merging the pull request the workflow opens. Nothing here merges anything.
+Reads last week's anonymous question outcomes (written by the MCP server's outcome log, mcp repo `outcome_log.py`, whose row
+fields and outcome names are the contract this file depends on and tests/test_outcome_log_contract.py checks), groups the
+misses into clusters of similar questions, and turns the clusters that matter into a reviewable change to
+ontology/ontology.json plus a short report. A person approves by merging the pull request the workflow opens. Nothing here
+merges anything.
+
+It uses what the log records, not only the question text: the concepts the service matched say whether a miss is a matching
+problem (nothing matched: wording) or a content problem (a concept matched and no good pages came back: a content gap, which
+no phrase can fix), the outcome counts give the real denominator, and the ontology version on each count shows whether a change
+that was merged has moved the miss rate. The window is the seven complete UTC days before the run, so consecutive weeks never
+overlap and a day that is still being written is never half counted.
 
 What it changes on its own, behind tests:
   * add a question-wording phrase (`query_phrases`) to the concept the questions are about. A question phrase only helps a
@@ -47,7 +55,9 @@ REGRESSION_PATH = ROOT / "tests" / "ontology_regression.jsonl"
 NEGATIVE_PATH = ROOT / "tests" / "ontology_negative.jsonl"
 REPORTS_DIR = ROOT / "reports"
 
+# Mirrors the writer's outcome_log.py (MISS_OUTCOMES, OUTCOMES); tests/test_outcome_log_contract.py fails if they drift.
 MISS_OUTCOMES = ("out_of_scope", "no_good_results", "matched_low_conf")
+OUTCOMES = ("matched_confident", "matched_low_conf", "out_of_scope", "no_good_results", "service_error")
 ON_TOPIC, OFF_TOPIC, BORDERLINE = "on_topic", "off_topic", "borderline"
 
 
@@ -68,7 +78,7 @@ class Config:
 
 @dataclass
 class Deps:
-    read_log: Callable          # (start, end) -> (rows, counts)
+    read_log: Callable          # (start, end) -> (rows, counts), for the UTC days start <= day < end, as YYYY-MM-DD
     embed: Callable             # list[str] -> list[list[float]]
     llm: Callable               # (instructions, payload, schema_name, schema) -> dict
     search: Callable | None     # (question, concept_id, domains) -> list[{"title","snippet","url"}] or None
@@ -102,24 +112,51 @@ class Matcher:
 
 # ----- reading and grouping the log ----------------------------------------------------------------------------------
 
+class ContractError(Exception):
+    """The log is not shaped the way the writer in the mcp repo's outcome_log.py promises. Better a failed run that someone
+    sees than a quiet week with no pull request, which would read as 'nothing needed changing'."""
+
+
+def check_contract(rows, counts):
+    for row in rows:
+        if not row.get("question") or row.get("outcome") not in OUTCOMES:
+            raise ContractError(
+                f"A log row does not have the fields or outcome names this miner reads: {sorted(row)[:12]} outcome="
+                f"{row.get('outcome')!r}. The writer (mcp outcome_log.py) and this miner must change together.")
+    for row in counts:
+        if row.get("outcome") not in OUTCOMES or "n" not in row:
+            raise ContractError(f"A count row does not have the fields this miner reads: {sorted(row)[:12]}.")
+
+
+def in_window(row, start, end):
+    """Whether a row's UTC day (its PartitionKey) is start <= day < end. Today is excluded: it is still being written, and
+    the next run starts where this one stops, so no day is counted twice."""
+    return start <= str(row.get("PartitionKey") or "") < end
+
+
 def group_questions(rows):
-    """One entry per distinct question. `weight` is how many times it missed; answered rows only feed the spot check."""
+    """One entry per distinct question. `weight` is how many times it missed; answered rows only feed the spot check.
+    `miss_concepts` are the concepts the service matched on the misses: what a miss was about when something did match."""
     groups = {}
     for row in rows:
         text = row.get("question") or ""
         if not text:
             continue
         item = groups.setdefault(text, {"question": text, "weight": 0, "days": set(), "outcomes": collections.Counter(),
-                                        "concepts": collections.Counter(), "seen": 0})
+                                        "concepts": collections.Counter(), "miss_concepts": collections.Counter(),
+                                        "seen": 0})
         item["seen"] += 1
         outcome = row.get("outcome")
         item["outcomes"][outcome] += 1
-        if outcome in MISS_OUTCOMES:
+        miss = outcome in MISS_OUTCOMES
+        if miss:
             item["weight"] += 1
             item["days"].add(row.get("PartitionKey"))
         for concept in str(row.get("concepts") or "").split(","):
             if concept:
                 item["concepts"][concept] += 1
+                if miss:
+                    item["miss_concepts"][concept] += 1
     return list(groups.values())
 
 
@@ -128,6 +165,21 @@ def outcome_totals(counts):
     for row in counts:
         totals[row.get("outcome")] += int(row.get("n") or 0)
     return totals
+
+
+def version_totals(counts):
+    """{ontology version: outcome counts}. Counts written before versions were recorded have none ('')."""
+    versions = {}
+    for row in counts:
+        versions.setdefault(str(row.get("ontology_version") or ""), collections.Counter())[row.get("outcome")] += int(row.get("n") or 0)
+    return versions
+
+
+def already_handled(item, ontology, matcher):
+    """A question that matched nothing when it was logged but names exactly one concept in the current ontology: a change
+    made since (usually an earlier pull request of this miner) has fixed it, so it is not a gap to propose again.
+    Judged on the ontology in the repo rather than on version strings, so a merge that is not deployed yet still counts."""
+    return not item["miss_concepts"] and len(matcher.hits(item["question"], ontology)) == 1
 
 
 def _unit(vectors):
@@ -162,6 +214,7 @@ def cluster_questions(items, vectors, threshold):
         cluster["weight"] = sum(m["weight"] for m in members)
         cluster["days"] = set().union(*(m["days"] for m in members))
         cluster["outcomes"] = sum((m["outcomes"] for m in members), collections.Counter())
+        cluster["miss_concepts"] = sum((m["miss_concepts"] for m in members), collections.Counter())
     return sorted(clusters, key=lambda c: -c["weight"])
 
 
@@ -185,6 +238,16 @@ def nearest_concepts(centroid, concept_ids, concept_matrix, k):
     scores = concept_matrix @ centroid
     order = np.argsort(-scores)[:k]
     return [(concept_ids[i], float(scores[i])) for i in order]
+
+
+def candidate_concepts(cluster, concept_ids, concept_matrix, k, logged=3):
+    """The concepts the service matched for these misses come first (it already tied the questions to them), then the
+    nearest by meaning, k in all. Returns (concept id, similarity) pairs."""
+    ranked = nearest_concepts(cluster["centroid"], concept_ids, concept_matrix, len(concept_ids))
+    score = dict(ranked)
+    first = [cid for cid, _ in cluster["miss_concepts"].most_common() if cid in score][:logged]
+    rest = [cid for cid, _ in ranked if cid not in first]
+    return [(cid, score[cid]) for cid in (first + rest)[:k]]
 
 
 def norm_phrase(text):
@@ -227,7 +290,10 @@ PROPOSE_INSTRUCTIONS = (
     "Empty when the concept does not fit. phrase_is_alias is true only when the phrase is another NAME for the concept itself, "
     "not just a way of asking about it. (4) If the concept does not fit, give a new concept name and a one-sentence "
     "definition. (5) content_gap_action: one sentence saying what page or content would answer the questions, or empty. "
-    "Never invent facts about the Foundation. Judge only from what you are given."
+    "Never invent facts about the Foundation. Judge only from what you are given. `service_matched` lists concepts the search "
+    "service itself matched for these questions (with how many questions); prefer one of them when it fits. `outcomes` says how "
+    "the questions ended: no_good_results means a concept matched and the pages found did not answer, out_of_scope means nothing "
+    "matched, matched_low_conf means the service had to ask the visitor to clarify."
 )
 
 
@@ -244,20 +310,38 @@ def judge_cluster(cluster, neighbors, evidence, deps, config):
     candidates = [{"id": c["id"], "name": c.get("name"), "definition": str(c.get("definition") or "")[:200],
                    "aliases": (c.get("aliases") or [])[:8], "query_phrases": (c.get("query_phrases") or [])[:8],
                    "similarity": round(score, 3)} for c, score in neighbors]
-    return deps.llm(PROPOSE_INSTRUCTIONS, {"questions": examples, "candidates": candidates, "search_results": evidence},
+    matched = [{"id": cid, "questions": n} for cid, n in cluster["miss_concepts"].most_common(3)]
+    outcomes = {o: cluster["outcomes"][o] for o in MISS_OUTCOMES if cluster["outcomes"].get(o)}
+    return deps.llm(PROPOSE_INSTRUCTIONS, {"questions": examples, "candidates": candidates, "search_results": evidence,
+                                           "service_matched": matched, "outcomes": outcomes},
                     "ontology_proposal", PROPOSE_SCHEMA)
 
 
 # ----- proposals, gates and applying ---------------------------------------------------------------------------------
 
-def decide(judgment, neighbor_ids, cluster_weight, aliases_used, config):
-    """The rule that maps the model's judgments to an action. The model never chooses the action."""
+def service_found_nothing_good(concept, cluster_weight, matched, outcomes):
+    """The service matched this concept for at least half of the misses, and most of them ended in no good results: the
+    wording already reached the concept, so the gap is in the content."""
+    if not matched or not outcomes or not concept:
+        return False
+    no_results = outcomes.get("no_good_results", 0)
+    misses = sum(outcomes.get(o, 0) for o in MISS_OUTCOMES)
+    return matched.get(concept, 0) * 2 >= cluster_weight and no_results * 2 >= misses > 0
+
+
+def decide(judgment, neighbor_ids, cluster_weight, aliases_used, config, matched=None, outcomes=None):
+    """The rule that maps the model's judgments to an action. The model never chooses the action.
+    `matched` (concept -> misses it was matched on) and `outcomes` come from the log and let a miss that is plainly about
+    content skip the wording route, which could never fix it."""
     concept = judgment.get("concept_id") if judgment.get("concept_id") in neighbor_ids else None
     phrase = " ".join(str(judgment.get("phrase") or "").split())
     claims_fit, pages = bool(judgment.get("nearest_concept_fits")), judgment.get("pages_answer")
     if claims_fit and not concept:
         return {"action": "none", "concept_id": None}      # it named a concept it was not shown: not a usable answer
     fits = claims_fit and concept
+    if fits and service_found_nothing_good(concept, cluster_weight, matched, outcomes):
+        # Search pages that answer them now (content was added since) means nothing is left to do; otherwise it is a gap.
+        return {"action": "none" if pages == "yes" else "content_gap", "concept_id": concept}
     if fits and pages == "no":
         return {"action": "content_gap", "concept_id": concept}
     if fits and pages in ("yes", "partly", "unknown") and 1 < len(phrase.split()) <= 6:
@@ -333,15 +417,20 @@ def slug(text):
 
 def run(config: Config, deps: Deps, ontology_path=ONTOLOGY_PATH, write=True):
     """Returns a dict with the report text, whether files changed, and the numbers. Writes files only when write=True."""
-    start = config.today - dt.timedelta(days=config.lookback_days)
-    end = config.today
-    rows, counts = deps.read_log(start.isoformat(), end.isoformat())
+    start = (config.today - dt.timedelta(days=config.lookback_days)).isoformat()
+    end = config.today.isoformat()          # exclusive: the seven complete days before today, so weeks never overlap
+    rows, counts = deps.read_log(start, end)
+    rows, counts = [r for r in rows if in_window(r, start, end)], [c for c in counts if in_window(c, start, end)]
+    check_contract(rows, counts)
     base = json.loads(Path(ontology_path).read_text(encoding="utf-8"))
     totals = outcome_totals(counts)
     items = group_questions(rows)
     mined = [i for i in items if i["weight"] > 0]
+    handled = [i for i in mined if already_handled(i, base, deps.matcher)]
+    mined = [i for i in mined if not any(i is h for h in handled)]
     result = {"changed": False, "applied": [], "gaps": [], "decisions": [], "borderline": [], "off_topic": [],
-              "rejected": [], "no_action": [], "totals": totals, "mined_questions": len(mined)}
+              "rejected": [], "no_action": [], "totals": totals, "mined_questions": len(mined),
+              "already_handled": sum(i["weight"] for i in handled), "versions": version_totals(counts)}
 
     clusters = []
     if mined:
@@ -371,7 +460,7 @@ def run(config: Config, deps: Deps, ontology_path=ONTOLOGY_PATH, write=True):
             result["borderline"].append({"examples": examples[:3], "weight": cluster["weight"]})
             continue
         neighbors = [(by_id[cid], score) for cid, score in
-                     nearest_concepts(cluster["centroid"], concept_ids, concept_matrix, config.neighbors)]
+                     candidate_concepts(cluster, concept_ids, concept_matrix, config.neighbors)]
         top = neighbors[0][0]["id"]
         domains = [d["domain"] for d in base.get("domains", []) if top in d.get("associated_concepts", []) and d.get("search_enabled")]
         evidence = []
@@ -382,7 +471,8 @@ def run(config: Config, deps: Deps, ontology_path=ONTOLOGY_PATH, write=True):
             except Exception:
                 evidence = []
         judgment = judge_cluster(cluster, neighbors, evidence, deps, config)
-        decision = decide(judgment, {c["id"] for c, _ in neighbors}, cluster["weight"], aliases_used, config)
+        decision = decide(judgment, {c["id"] for c, _ in neighbors}, cluster["weight"], aliases_used, config,
+                          matched=cluster["miss_concepts"], outcomes=cluster["outcomes"])
         queue.append({"cluster": cluster, "examples": examples, "judgment": judgment, "decision": decision,
                       "evidence": evidence})
         if decision["action"] == "add_alias":
@@ -530,6 +620,11 @@ def _rate(part, whole):
     return f"{100 * part / whole:.1f}%" if whole else "n/a"
 
 
+def _version_key(version):
+    """Oldest first by number (1.15.9 before 1.15.10); a version that was not recorded goes last."""
+    return (not version, [int(n) for n in re.findall(r"\d+", version)], version)
+
+
 def render_report(config, result, rows, counts):
     totals, out = result["totals"], []
     total = sum(n for outcome, n in totals.items() if outcome != "service_error")
@@ -539,9 +634,23 @@ def render_report(config, result, rows, counts):
                f"{totals.get('out_of_scope', 0)}, no good results {totals.get('no_good_results', 0)}, asked to clarify "
                f"{totals.get('matched_low_conf', 0)}, service errors {totals.get('service_error', 0)} (not counted as misses). "
                f"{result['mined_questions']} distinct missed questions formed {result['clusters']} clusters worth reviewing.\n")
+    if result.get("already_handled"):
+        out.append(f"{result['already_handled']} missed questions already match a concept in the current ontology, so an earlier "
+                   f"change has fixed them; they are left out.\n")
     off = sum(c["weight"] for c in result["off_topic"])
     if off:
         out.append(f"{off} of the missed questions were off-topic and are excluded from any proposal.\n")
+    versions = result.get("versions") or {}
+    if len(versions) > 1:
+        out.append("<details><summary>Miss rate by ontology version (did a merged change help?)</summary>\n")
+        out.append("| Version | Questions | Missed | Miss rate |\n|---|---|---|---|")
+        for version in sorted(versions, key=_version_key):
+            seen = versions[version]
+            asked = sum(n for outcome, n in seen.items() if outcome != "service_error")
+            missed = sum(seen.get(o, 0) for o in MISS_OUTCOMES)
+            out.append(f"| {version or '(not recorded)'} | {asked} | {missed} | {_rate(missed, asked)} |")
+        out.append("\nA change shows here once its version is live. Small counts move a lot, so read a trend, not one week.\n")
+        out.append("</details>\n")
     out.append("## Applied in this pull request\n")
     if result["applied"] or result["gaps"]:
         out.append("| Concept | Change | Misses | Replay (examples matching, before to after) |\n|---|---|---|---|")
@@ -616,7 +725,7 @@ def azure_deps(matcher):
 
     def read_log(start, end):
         service = TableServiceClient.from_connection_string(connection)
-        flt = f"PartitionKey ge '{start}' and PartitionKey le '{end}'"
+        flt = f"PartitionKey ge '{start}' and PartitionKey lt '{end}'"      # complete days only: today is still being written
         rows = [dict(e) for e in service.get_table_client(table).query_entities(flt)]
         counts = [dict(e) for e in service.get_table_client(table + "counts").query_entities(flt)]
         return rows, counts
@@ -668,7 +777,10 @@ def main(argv=None):
     if not args.mcp_path:
         raise SystemExit("Pass --mcp-path (or set MCP_REPO_PATH) to a checkout of SujeethFoundation/mcp.")
     config = Config(today=dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone.utc).date())
-    result = run(config, azure_deps(Matcher.from_mcp_checkout(args.mcp_path)), write=not args.dry_run)
+    try:
+        result = run(config, azure_deps(Matcher.from_mcp_checkout(args.mcp_path)), write=not args.dry_run)
+    except ContractError as error:
+        raise SystemExit(f"The outcome log does not match what this miner reads, so nothing was proposed.\n{error}")
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     (out / "pr_body.md").write_text(result["report"], encoding="utf-8")
