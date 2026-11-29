@@ -183,7 +183,7 @@ Secrets (repository settings, Secrets and variables, Actions). The job fails and
 | `WEBSEARCH_URL`, `WEBSEARCH_FUNCTION_KEY` | Optional. They let the job see what pages exist for a group. Without them it still finds content gaps the log shows (a concept matched, no good results) but cannot tell when the pages now answer, so it cannot rule a gap out |
 
 Also turn on Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". Run it by hand from the
-Actions tab (`dry_run` prints the report and changes nothing). Locally: `pip install -r tools/requirements.txt`, check out the mcp
+Actions tab (`dry_run` prints the report and changes nothing; `test_pr` opens a draft pull request titled TEST even when nothing qualified, to check that opening one works. Close it without merging and delete its branch). Locally: `pip install -r tools/requirements.txt`, check out the mcp
 repo next to this one, and run `python tools/ontology_miner.py --mcp-path ../mcp --dry-run` with the same variables set.
 
 ## Governance and deployment

@@ -13,6 +13,10 @@ on:
         description: 'Print the report only; change nothing and open no pull request'
         type: boolean
         default: false
+      test_pr:
+        description: 'Open a draft TEST pull request even if nothing qualified, to check that opening one works. Close it without merging'
+        type: boolean
+        default: false
 
 concurrency:
   group: ontology-feedback
@@ -63,6 +67,8 @@ jobs:
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python tools/ontology_miner.py --dry-run
+          elif [ "${{ inputs.test_pr }}" = "true" ]; then
+            python tools/ontology_miner.py --test-pr
           else
             python tools/ontology_miner.py
           fi
@@ -74,12 +80,19 @@ jobs:
         run: |
           DAY=$(date -u +%Y-%m-%d)
           BRANCH="ontology-feedback/$DAY"
+          TITLE="Ontology feedback: week to $DAY"
+          DRAFT=""
+          if [ "${{ steps.miner.outputs.test_pr }}" = "true" ]; then
+            BRANCH="ontology-feedback-test/$DAY-$GITHUB_RUN_ID"      # never the real weekly branch
+            TITLE="TEST: can the ontology feedback job open a pull request? ($DAY)"
+            DRAFT="--draft"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add ontology/ontology.json CHANGELOG.md tests/ontology_negative.jsonl reports/
           git commit -m "Ontology feedback for the week to $DAY"
           git push --force origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "Ontology feedback: week to $DAY" \
+          gh pr create --base main --head "$BRANCH" $DRAFT \
+            --title "$TITLE" \
             --body-file out/pr_body.md

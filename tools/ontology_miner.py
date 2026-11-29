@@ -768,11 +768,18 @@ def azure_deps(matcher):
     return Deps(read_log, embed, llm, search, matcher, run_tests)
 
 
+TEST_PR_BANNER = ("> **This is a test pull request.** It only checks that the weekly job can open one. Close it without merging "
+                  "and delete its branch. If it lists proposals below, they are this week's real ones: to keep them, close this and "
+                  "run the job again without the test option.\n\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mcp-path", default=os.environ.get("MCP_REPO_PATH", ""), help="checkout of the mcp repo (its matcher is used for replay)")
     parser.add_argument("--dry-run", action="store_true", help="print the report; change no files")
     parser.add_argument("--today", default="", help="YYYY-MM-DD, for testing")
+    parser.add_argument("--test-pr", action="store_true",
+                        help="open a draft pull request even when nothing qualified, to check that opening one works")
     args = parser.parse_args(argv)
     if not args.mcp_path:
         raise SystemExit("Pass --mcp-path (or set MCP_REPO_PATH) to a checkout of SujeethFoundation/mcp.")
@@ -783,12 +790,19 @@ def main(argv=None):
         raise SystemExit(f"The outcome log does not match what this miner reads, so nothing was proposed.\n{error}")
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
-    (out / "pr_body.md").write_text(result["report"], encoding="utf-8")
-    print(result["report"])
-    flag = "true" if result["has_content"] and not args.dry_run else "false"
+    test_pr = args.test_pr and not args.dry_run
+    report = result["report"]
+    if test_pr:
+        report = TEST_PR_BANNER + report
+        if not result["has_content"]:                  # the workflow commits reports/, so give the test branch something to commit
+            REPORTS_DIR.mkdir(exist_ok=True)
+            (REPORTS_DIR / f"ontology-feedback-TEST-{config.today.isoformat()}.md").write_text(report, encoding="utf-8")
+    (out / "pr_body.md").write_text(report, encoding="utf-8")
+    print(report)
+    flag = "true" if (result["has_content"] or test_pr) and not args.dry_run else "false"
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
-            handle.write(f"open_pr={flag}\n")
+            handle.write(f"open_pr={flag}\ntest_pr={'true' if test_pr else 'false'}\n")
     return 0
 
 
