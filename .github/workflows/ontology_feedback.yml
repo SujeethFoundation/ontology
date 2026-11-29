@@ -47,7 +47,7 @@ jobs:
       - name: Run the repo tests first (a red main is not a base to propose changes on)
         env:
           MCP_REPO_PATH: _mcp
-        run: python -m pytest -q
+        run: python -m pytest -q tests
 
       - name: Mine last week's questions
         id: miner

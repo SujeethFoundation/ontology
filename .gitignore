@@ -4,3 +4,4 @@ __pycache__/
 local.settings.json
 .python_packages/
 out/
+_mcp/
