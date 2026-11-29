@@ -1,0 +1,85 @@
+name: Weekly ontology feedback
+
+# Every Monday, read last week's anonymous question outcomes, and open ONE pull request with proposed ontology changes
+# plus a short report. Opens nothing when there is nothing to apply or decide. It never merges: merging is the approval.
+# See "Weekly ontology feedback" in README.md for the secrets this needs.
+
+on:
+  schedule:
+    - cron: '17 12 * * 1'      # Mondays, 12:17 UTC: after Sunday's 08:00 crawl has reindexed the site
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the report only; change nothing and open no pull request'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ontology-feedback
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ontology
+        uses: actions/checkout@v4
+
+      - name: Checkout mcp (its matcher is used to replay proposals)
+        uses: actions/checkout@v4
+        with:
+          repository: SujeethFoundation/mcp
+          path: _mcp
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt -r tools/requirements.txt -r _mcp/requirements.txt pytest
+
+      - name: Run the repo tests first (a red main is not a base to propose changes on)
+        env:
+          MCP_REPO_PATH: _mcp
+        run: python -m pytest -q
+
+      - name: Mine last week's questions
+        id: miner
+        env:
+          OUTCOME_LOG_CONNECTION: ${{ secrets.OUTCOME_LOG_CONNECTION }}
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          MINER_MODEL_ENDPOINT: ${{ secrets.MINER_MODEL_ENDPOINT }}
+          MINER_MODEL_API_KEY: ${{ secrets.MINER_MODEL_API_KEY }}
+          WEBSEARCH_URL: ${{ secrets.WEBSEARCH_URL }}
+          WEBSEARCH_FUNCTION_KEY: ${{ secrets.WEBSEARCH_FUNCTION_KEY }}
+          MCP_REPO_PATH: _mcp
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python tools/ontology_miner.py --dry-run
+          else
+            python tools/ontology_miner.py
+          fi
+
+      - name: Open the pull request
+        if: steps.miner.outputs.open_pr == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DAY=$(date -u +%Y-%m-%d)
+          BRANCH="ontology-feedback/$DAY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add ontology/ontology.json CHANGELOG.md tests/ontology_negative.jsonl reports/
+          git commit -m "Ontology feedback for the week to $DAY"
+          git push --force origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Ontology feedback: week to $DAY" \
+            --body-file out/pr_body.md

@@ -133,6 +133,47 @@ The 326 emotion-to-framework `illustrates` edges remain in the ontology and rema
 
 **In the MCP server:** the resolver asks the model to identify feelings and one intent, and `mcp_server.py` skips edges marked `general_search_expand=false` or `search_expansion=feelings_api_only` when it expands concepts for generic search (`is_feelings_api_only_edge`, with tests in `mcp/tests/test_feelings_routing.py`). After the model names the feelings, `add_feelings_frameworks` calls `POST /api/ontology/feelings/resolve`, appends the ranked frameworks to the matched concepts, and returns the route (frameworks and guardrails, or a degraded flag if the call fails) in the search response. Websearch does not need these flags, because the MCP does the expansion.
 
+## Weekly ontology feedback
+
+Every Monday a GitHub Action (`.github/workflows/ontology_feedback.yml`, script `tools/ontology_miner.py`) reads the previous
+week's anonymous question outcomes that the MCP server logs (`mcpoutcomes` and `mcpoutcomescounts`, see the mcp README) and
+opens one pull request with proposed ontology changes and a report. It opens nothing when there is nothing to apply or decide.
+Merging the pull request is the approval, and it deploys like any other change to `main`. Closing it discards the proposals.
+
+What it does, in order:
+
+1. Groups the week's missed questions (out of scope, no good results, asked to clarify) by meaning. Service failures are never
+   misses. A group needs at least 3 misses on at least 2 different days.
+2. Asks a model whether each group is `on_topic`, `off_topic` or `borderline`. Off-topic groups are dropped (and their questions
+   added to `tests/ontology_negative.jsonl` inside a real pull request). Borderline groups are listed for you to decide.
+3. Finds the nearest concepts, runs a search for the questions to see what pages exist, and asks the model for judgments (does a
+   concept fit, do the pages answer). **Code, not the model, picks the action:** a question phrase for the fitting concept
+   (`query_phrases`, which only helps questions match), an alias in the rare case the wording is another name for it (capped at 3
+   a week, and marked in the report because aliases change page tagging), or a `content_gaps` entry when the pages do not
+   answer. A group no concept fits is listed as a possible new concept and is never applied.
+4. Checks each change before it goes in: **replay** (the group's own questions match the concept better than before, using the mcp
+   repo's real `local_concept_hits`), **regression** (`tests/ontology_regression.jsonl`), **negative set**
+   (`tests/ontology_negative.jsonl`: questions that must not start matching), a collision check against every concept's names
+   and phrases, and this repo's test suite. A change that fails any of them is left out and listed under the rejected proposals.
+5. Bumps the patch version and `last_updated`, adds a `CHANGELOG.md` entry, and writes `reports/ontology-feedback-DATE.md`,
+   which is also the pull request description.
+
+Replay covers only the MCP server's local keyword matcher. Questions it passes to the model cannot be replayed deterministically,
+so a change that helps only those is judged on the model's reasoning and the report says so.
+
+Secrets (repository settings, Secrets and variables, Actions). The job fails and names the missing one:
+
+| Secret | What it is |
+|---|---|
+| `OUTCOME_LOG_CONNECTION` | Storage connection string for the account holding `mcpoutcomes`. Use a read-only one (a SAS with read and list on tables) |
+| `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY` | The embeddings resource (deployment `sf-embeddings`, 1,536 dimensions, as search uses) |
+| `MINER_MODEL_ENDPOINT`, `MINER_MODEL_API_KEY` | The model for the two judgments. `MINER_MODEL_NAME` defaults to `gpt-6-luna` |
+| `WEBSEARCH_URL`, `WEBSEARCH_FUNCTION_KEY` | Optional. Without them the job proposes phrases but never a content gap, because it cannot see what pages exist |
+
+Also turn on Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". Run it by hand from the
+Actions tab (`dry_run` prints the report and changes nothing). Locally: `pip install -r tools/requirements.txt`, check out the mcp
+repo next to this one, and run `python tools/ontology_miner.py --mcp-path ../mcp --dry-run` with the same variables set.
+
 ## Governance and deployment
 Edit `ontology/ontology.json`, increment `ontology_version`, review, test, and deploy. Do not expose write endpoints. The crawler should periodically retrieve manifests and reconcile indexed content when domains are disabled or policies change. Crawl size limits are not set in the ontology; the websearch app's `MAX_PAGES_PER_DOMAIN` setting controls them, and the ontology only decides which domains may be crawled. Confirm domain ownership, relevance, public access, robots.txt, and site terms before production crawling. Never crawl private/authenticated content without explicit authorization.
 
