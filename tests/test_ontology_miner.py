@@ -410,3 +410,48 @@ def test_one_version_has_nothing_to_compare(workdir):
 
 def test_versions_sort_by_number_with_unrecorded_last():
     assert sorted(["1.15.10", "", "1.15.9", "1.2.0"], key=m._version_key) == ["1.2.0", "1.15.9", "1.15.10", ""]
+
+
+# ----- the test pull request option ----------------------------------------------------------------------------------
+
+@pytest.fixture
+def cli(tmp_path, monkeypatch):
+    """main() with the log, Azure and the run itself faked, so only the flags and what they write are tested."""
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    monkeypatch.setattr(m, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(m, "azure_deps", lambda matcher: None)
+    monkeypatch.setattr(m.Matcher, "from_mcp_checkout", classmethod(lambda cls, path: None))
+    output = tmp_path / "github_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+
+    def go(*flags, has_content=False):
+        monkeypatch.setattr(m, "run", lambda config, deps, write=True: {"report": "THE REPORT", "has_content": has_content})
+        m.main(["--mcp-path", "x", "--today", "2026-12-07", *flags])
+        return dict(line.split("=") for line in output.read_text().split())
+    return go, tmp_path
+
+
+def test_nothing_qualifying_opens_no_pull_request_as_before(cli):
+    go, tmp = cli
+    assert go() == {"open_pr": "false", "test_pr": "false"}
+    assert not (tmp / "reports").exists()
+
+
+def test_the_test_option_opens_a_pull_request_even_when_nothing_qualified(cli):
+    go, tmp = cli
+    assert go("--test-pr") == {"open_pr": "true", "test_pr": "true"}
+    body = (tmp / "out" / "pr_body.md").read_text()
+    assert body.startswith("> **This is a test pull request.**") and body.endswith("THE REPORT")
+    assert (tmp / "reports" / "ontology-feedback-TEST-2026-12-07.md").read_text() == body     # something for the branch to commit
+
+
+def test_a_dry_run_never_opens_a_pull_request_even_with_the_test_option(cli):
+    go, tmp = cli
+    assert go("--dry-run", "--test-pr") == {"open_pr": "false", "test_pr": "false"}
+    assert not (tmp / "reports").exists()
+
+
+def test_a_real_week_with_the_test_option_keeps_its_own_report_file(cli):
+    go, tmp = cli
+    assert go("--test-pr", has_content=True)["open_pr"] == "true"
+    assert not (tmp / "reports").exists()          # run() writes the real one; the test option adds no second file
