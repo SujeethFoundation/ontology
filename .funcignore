@@ -3,3 +3,6 @@
 __pycache__/
 tests/
 local.settings.json
+tools/
+reports/
+out/

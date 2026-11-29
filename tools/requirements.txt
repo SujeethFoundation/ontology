@@ -1,0 +1,5 @@
+# For tools/ontology_miner.py (the weekly feedback job). The repo's own tests need only requirements.txt and pytest.
+numpy>=1.26
+requests>=2.31,<3.0
+azure-data-tables>=12.5,<13
+# The miner imports the mcp repo's matcher, so install that repo's requirements too (the workflow does).
