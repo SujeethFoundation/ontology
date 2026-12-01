@@ -812,7 +812,10 @@
         "mentee",
         "mentees",
         "college student",
-        "college junior"
+        "college junior",
+        "group",
+        "my group",
+        "group members"
       ],
       "query_phrases": []
     },
