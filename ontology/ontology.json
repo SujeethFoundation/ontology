@@ -744,7 +744,10 @@
       "aliases": [
         "cohort",
         "club",
-        "circles"
+        "circles",
+        "group",
+        "groups",
+        "my group"
       ],
       "query_phrases": [
         "how can I get a group talking",
@@ -812,10 +815,7 @@
         "mentee",
         "mentees",
         "college student",
-        "college junior",
-        "group",
-        "my group",
-        "group members"
+        "college junior"
       ],
       "query_phrases": []
     },
