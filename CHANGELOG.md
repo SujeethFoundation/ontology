@@ -2,6 +2,12 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.9 changes
+
+- Added `group`, `groups` and `my group` as aliases of `circle`, since a Career Circle is a group of students.
+- Added query phrases to `circle` and `career_mentor` for facilitation questions ("get a group talking", "get my group to open up", "get everyone participating", "quiet group").
+- Version bump so MCP's cached plans (keyed by ontology version) are not served for questions asked under 1.15.8.
+
 ## Version 1.15.8 changes
 
 - Each tool now names its maker in `tool.provider` and says whether the Foundation owns it in `tool.foundation_owned`. YouSpot is from HubSpot, TealHQ and Indeed are independent companies, and only the Foundation MCP server is the Foundation's own. MCP passes both to the agent so it never calls a third-party tool the Foundation's.

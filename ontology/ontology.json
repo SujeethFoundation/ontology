@@ -1,6 +1,6 @@
 {
-  "ontology_version": "1.15.8-proposed",
-  "last_updated": "2026-11-19",
+  "ontology_version": "1.15.9-proposed",
+  "last_updated": "2026-12-01",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
     "mission": "Help college students network into their first jobs through professional mentorship, books, and career development programs.",
