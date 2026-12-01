@@ -746,7 +746,13 @@
         "club",
         "circles"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "how can I get a group talking",
+        "get a group talking",
+        "get my group to open up",
+        "get everyone participating",
+        "quiet group"
+      ]
     },
     {
       "id": "session",
@@ -831,7 +837,13 @@
         "facilitators",
         "facilitating a session"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "how can I get a group talking",
+        "get a group talking",
+        "get my group to open up",
+        "get everyone participating",
+        "quiet group"
+      ]
     },
     {
       "id": "volunteer",
