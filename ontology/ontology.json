@@ -130,7 +130,8 @@
             "mood_yellow",
             "mood_blue",
             "mood_green",
-            "career_ascent"
+            "career_ascent",
+            "base_camp"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -269,7 +270,8 @@
             "mood_yellow",
             "mood_blue",
             "mood_green",
-            "mentor_handbook"
+            "mentor_handbook",
+            "base_camp"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -5197,7 +5199,7 @@
       "audiences": [
         "student"
       ],
-      "definition": "The Foundation's self-paced online course for students.",
+      "definition": "The Foundation's self-paced online course for students. It starts from Base Camp.",
       "aliases": [
         "Career Ascent course",
         "Career Ascent online course",
@@ -5213,12 +5215,27 @@
       "audiences": [
         "mentor"
       ],
-      "definition": "The Foundation's handbook for Career Circle mentors.",
+      "definition": "The Foundation's handbook for Career Circle mentors. It starts from Base Camp.",
       "aliases": [
         "mentor guide",
         "Career Circle mentor guide",
         "mentor training",
         "mentor onboarding"
+      ],
+      "query_phrases": []
+    },
+    {
+      "id": "base_camp",
+      "name": "Base Camp",
+      "category": "product",
+      "audiences": [
+        "student",
+        "mentor"
+      ],
+      "definition": "The launching point for Career Circles, Career Ascent, and the Mentor Handbook.",
+      "aliases": [
+        "Base Camp portal",
+        "basecamp"
       ],
       "query_phrases": []
     }
@@ -21343,6 +21360,33 @@
       "object": "session",
       "cardinality": "1:N",
       "definition": "The Mentor Handbook covers how a Career Mentor runs a Session.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_career_circle_program",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "career_circle_program",
+      "cardinality": "1:N",
+      "definition": "Base Camp is where Career Circles start.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_career_ascent",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "career_ascent",
+      "cardinality": "1:1",
+      "definition": "Base Camp is where Career Ascent starts.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_mentor_handbook",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "mentor_handbook",
+      "cardinality": "1:1",
+      "definition": "Base Camp is where the Mentor Handbook starts.",
       "audit_status": "needs_confirmation"
     }
   ],

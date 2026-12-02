@@ -6,6 +6,7 @@ Release notes moved out of the README. They are in the order changes were made, 
 
 - Renamed the `foundation_mcp` tool from "Sujeeth Foundation MCP Server" to "Career Compass". The id and URL are unchanged, and the old name is kept as an alias so questions that use it still match.
 - Added the `product` class category and two products: `career_ascent` (the self-paced online course, for students) and `mentor_handbook` (the handbook for Career Circle mentors). Each is linked to the concepts it relates to, and listed in the student and mentor persona stages.
+- Added `base_camp` as a product: the launching point for Career Circles, Career Ascent and the Mentor Handbook, linked to each with `hosts` and listed in the student and mentor current stages.
 - The miner test now uses "alumni directory" as its example of a missing concept, since "career ascent" is now a concept.
 
 ## Version 1.15.9 changes
