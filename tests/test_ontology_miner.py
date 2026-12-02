@@ -199,7 +199,7 @@ def test_borderline_is_listed_for_a_decision_without_an_edit(workdir):
 
 
 def test_a_new_concept_is_proposed_not_applied(workdir):
-    rows = make_rows("is there a career ascent certificate", "out_of_scope", DAYS, 2)
+    rows = make_rows("is there an alumni directory", "out_of_scope", DAYS, 2)
     before = (workdir / "ontology.json").read_text(encoding="utf-8")
     result = m.run(CONFIG, deps_for(rows, llm_for(fits=False, pages="no"), workdir=workdir), ontology_path=workdir / "ontology.json")
     assert result["decisions"] and not result["applied"] and result["has_content"]

@@ -2,6 +2,12 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.10 changes
+
+- Renamed the `foundation_mcp` tool from "Sujeeth Foundation MCP Server" to "Career Compass". The id and URL are unchanged, and the old name is kept as an alias so questions that use it still match.
+- Added the `product` class category and two products: `career_ascent` (the self-paced online course, for students) and `mentor_handbook` (the handbook for Career Circle mentors). Each is linked to the concepts it relates to, and listed in the student and mentor persona stages.
+- The miner test now uses "alumni directory" as its example of a missing concept, since "career ascent" is now a concept.
+
 ## Version 1.15.9 changes
 
 - Added `group`, `groups` and `my group` as aliases of `circle`, since a Career Circle is a group of students.
