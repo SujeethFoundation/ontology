@@ -1,6 +1,6 @@
 {
-  "ontology_version": "1.15.9-proposed",
-  "last_updated": "2026-12-01",
+  "ontology_version": "1.15.10-proposed",
+  "last_updated": "2026-12-02",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
     "mission": "Help college students network into their first jobs through professional mentorship, books, and career development programs.",
@@ -129,7 +129,9 @@
             "mood_red",
             "mood_yellow",
             "mood_blue",
-            "mood_green"
+            "mood_green",
+            "career_ascent",
+            "base_camp"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -232,7 +234,8 @@
             "mood_red",
             "mood_yellow",
             "mood_blue",
-            "mood_green"
+            "mood_green",
+            "mentor_handbook"
           ],
           "entry_points": [
             "volunteer_application"
@@ -266,7 +269,9 @@
             "mood_red",
             "mood_yellow",
             "mood_blue",
-            "mood_green"
+            "mood_green",
+            "mentor_handbook",
+            "base_camp"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -616,6 +621,10 @@
     {
       "id": "tool",
       "definition": "Software a student connects or opens themselves to practice a skill. A tool is offered only when it fits the question; it never widens a search."
+    },
+    {
+      "id": "product",
+      "definition": "Something the Foundation builds and offers to students or mentors, separate from the Career Circle sessions themselves."
     }
   ],
   "classes": [
@@ -5162,12 +5171,17 @@
     },
     {
       "id": "foundation_mcp",
-      "name": "Sujeeth Foundation MCP Server",
+      "name": "Career Compass",
       "category": "tool",
       "audiences": [
         "student"
       ],
-      "definition": "The Foundation's own MCP server. It lets a student's AI assistant search Career Circles guidance and Foundation materials directly.",
+      "definition": "Career Compass, the Foundation's own MCP server. It lets a student's AI assistant search Career Circles guidance and Foundation materials directly.",
+      "aliases": [
+        "Career Compass MCP",
+        "Sujeeth Foundation MCP Server",
+        "Foundation MCP server"
+      ],
       "tool": {
         "url": "https://sujeeth.org/",
         "kind": "mcp",
@@ -5177,6 +5191,53 @@
         "connect": "Add https://mcp.sujeeth.org/mcp as a custom MCP connector in your AI assistant.",
         "fit_when": "Asking career, networking, or interview questions inside the student's own AI assistant."
       }
+    },
+    {
+      "id": "career_ascent",
+      "name": "Career Ascent",
+      "category": "product",
+      "audiences": [
+        "student"
+      ],
+      "definition": "The Foundation's self-paced online course for students. It starts from Base Camp.",
+      "aliases": [
+        "Career Ascent course",
+        "Career Ascent online course",
+        "online course",
+        "self-paced course"
+      ],
+      "query_phrases": []
+    },
+    {
+      "id": "mentor_handbook",
+      "name": "Mentor Handbook",
+      "category": "product",
+      "audiences": [
+        "mentor"
+      ],
+      "definition": "The Foundation's handbook for Career Circle mentors. It starts from Base Camp.",
+      "aliases": [
+        "mentor guide",
+        "Career Circle mentor guide",
+        "mentor training",
+        "mentor onboarding"
+      ],
+      "query_phrases": []
+    },
+    {
+      "id": "base_camp",
+      "name": "Base Camp",
+      "category": "product",
+      "audiences": [
+        "student",
+        "mentor"
+      ],
+      "definition": "A page in the Programs Portal, and the launching point for Career Circles, Career Ascent, and the Mentor Handbook.",
+      "aliases": [
+        "Base Camp portal",
+        "basecamp"
+      ],
+      "query_phrases": []
     }
   ],
   "predicates": [
@@ -21253,7 +21314,7 @@
       "weight": 0.5,
       "reason": "Ask the Foundation's guidance from your own AI assistant.",
       "cardinality": "N:N",
-      "definition": "The Foundation MCP server is a tool a student can use for career development."
+      "definition": "Career Compass is a tool a student can use for career development."
     },
     {
       "id": "foundation_mcp_helps_with_networking",
@@ -21263,7 +21324,79 @@
       "weight": 0.4,
       "reason": "Ask for the Foundation's networking guidance from your own AI assistant.",
       "cardinality": "N:N",
-      "definition": "The Foundation MCP server is a tool a student can use for networking."
+      "definition": "Career Compass is a tool a student can use for networking."
+    },
+    {
+      "id": "career_ascent_complements_career_circle_program",
+      "subject": "career_ascent",
+      "predicate": "complements",
+      "object": "career_circle_program",
+      "cardinality": "N:1",
+      "definition": "Career Ascent is the self-paced online course that sits alongside the Career Circle Program.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "career_ascent_targets_student",
+      "subject": "career_ascent",
+      "predicate": "targets",
+      "object": "student",
+      "cardinality": "N:N",
+      "definition": "Career Ascent is built for Students.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "mentor_handbook_describes_career_mentor",
+      "subject": "mentor_handbook",
+      "predicate": "describes",
+      "object": "career_mentor",
+      "cardinality": "1:N",
+      "definition": "The Mentor Handbook describes the Career Mentor role.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "mentor_handbook_describes_session",
+      "subject": "mentor_handbook",
+      "predicate": "describes",
+      "object": "session",
+      "cardinality": "1:N",
+      "definition": "The Mentor Handbook covers how a Career Mentor runs a Session.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_career_circle_program",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "career_circle_program",
+      "cardinality": "1:N",
+      "definition": "Base Camp is where Career Circles start.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_career_ascent",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "career_ascent",
+      "cardinality": "1:1",
+      "definition": "Base Camp is where Career Ascent starts.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "base_camp_hosts_mentor_handbook",
+      "subject": "base_camp",
+      "predicate": "hosts",
+      "object": "mentor_handbook",
+      "cardinality": "1:1",
+      "definition": "Base Camp is where the Mentor Handbook starts.",
+      "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "programs_portal_hosts_base_camp",
+      "subject": "programs_portal",
+      "predicate": "hosts",
+      "object": "base_camp",
+      "cardinality": "1:1",
+      "definition": "Base Camp is a page in the Programs Portal.",
+      "audit_status": "consistent_with_current_definitions"
     }
   ],
   "business_rules": [
