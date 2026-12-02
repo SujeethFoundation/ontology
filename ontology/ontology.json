@@ -5232,7 +5232,7 @@
         "student",
         "mentor"
       ],
-      "definition": "The launching point for Career Circles, Career Ascent, and the Mentor Handbook.",
+      "definition": "A page in the Programs Portal, and the launching point for Career Circles, Career Ascent, and the Mentor Handbook.",
       "aliases": [
         "Base Camp portal",
         "basecamp"
@@ -21388,6 +21388,15 @@
       "cardinality": "1:1",
       "definition": "Base Camp is where the Mentor Handbook starts.",
       "audit_status": "needs_confirmation"
+    },
+    {
+      "id": "programs_portal_hosts_base_camp",
+      "subject": "programs_portal",
+      "predicate": "hosts",
+      "object": "base_camp",
+      "cardinality": "1:1",
+      "definition": "Base Camp is a page in the Programs Portal.",
+      "audit_status": "consistent_with_current_definitions"
     }
   ],
   "business_rules": [
