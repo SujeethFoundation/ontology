@@ -1,6 +1,6 @@
 {
-  "ontology_version": "1.15.13-proposed",
-  "last_updated": "2026-12-02",
+  "ontology_version": "1.15.14-proposed",
+  "last_updated": "2026-12-04",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
     "mission": "Help college students network into their first jobs through professional mentorship, books, and career development programs.",
@@ -80,7 +80,9 @@
             "mood_red",
             "mood_yellow",
             "mood_blue",
-            "mood_green"
+            "mood_green",
+            "career_ascent",
+            "base_camp"
           ],
           "entry_points": [
             "career_ascent_course"
@@ -133,7 +135,8 @@
             "mood_blue",
             "mood_green",
             "career_ascent",
-            "base_camp"
+            "base_camp",
+            "ask_the_foundation"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -237,7 +240,8 @@
             "mood_yellow",
             "mood_blue",
             "mood_green",
-            "mentor_handbook"
+            "mentor_handbook",
+            "base_camp"
           ],
           "entry_points": [
             "volunteer_application"
@@ -273,7 +277,8 @@
             "mood_blue",
             "mood_green",
             "mentor_handbook",
-            "base_camp"
+            "base_camp",
+            "ask_the_foundation"
           ],
           "entry_points": [
             "week_1_presentation",
@@ -1975,7 +1980,7 @@
         "student",
         "mentor"
       ],
-      "definition": "The Foundation's Programs Portal (portal.sujeeth.org), where Students request Books and Volunteers apply.",
+      "definition": "The Foundation's Programs Portal (portal.sujeeth.org). Students and Mentors start at Base Camp, take Career Ascent or the Mentor Handbook, see their Circle, and request Books; Volunteers apply there.",
       "aliases": [
         "student portal",
         "launch portal",
@@ -5200,7 +5205,7 @@
       "audiences": [
         "student"
       ],
-      "definition": "The Foundation's self-paced online course for students. It starts from Base Camp.",
+      "definition": "The Foundation's self-paced online course for students: six sections (Introduction, Find Your Direction, Show Your Value, Build Your Network, Apply and Interview, Follow Through), each with one video and activities. Taken on the Ascent page of the Sujeeth Foundation Portal, starting from Base Camp, with a one-time payment and lasting access.",
       "aliases": [
         "Career Ascent course",
         "Career Ascent online course",
@@ -5238,14 +5243,20 @@
       "audiences": [
         "mentor"
       ],
-      "definition": "The Foundation's handbook for Career Circle mentors. It starts from Base Camp.",
+      "definition": "The Foundation's online course for Career Mentors who host a Career Circle: three short sections, each with one video and one activity, covering the mentor's role, how to run a Session, and the Portal tools. It starts from Base Camp.",
       "aliases": [
         "mentor guide",
         "Career Circle mentor guide",
         "mentor training",
-        "mentor onboarding"
+        "mentor onboarding",
+        "mentor course",
+        "mentor training course"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "course for mentors",
+        "mentor online course",
+        "training for mentors"
+      ]
     },
     {
       "id": "base_camp",
@@ -5261,6 +5272,26 @@
         "basecamp"
       ],
       "query_phrases": []
+    },
+    {
+      "id": "ask_the_foundation",
+      "name": "Ask the Foundation",
+      "category": "product",
+      "audiences": [
+        "student",
+        "mentor"
+      ],
+      "definition": "The chat assistant on sujeeth.org and the Sujeeth Foundation Portal, opened with the chat button at the bottom right of the page. It answers career and Foundation questions from what the Foundation has published, gives feedback on a resume, LinkedIn PDF or draft message, and plays an interviewer for practice.",
+      "aliases": [
+        "Ask the Foundation chat",
+        "Foundation chat assistant",
+        "sujeeth.org chat assistant"
+      ],
+      "query_phrases": [
+        "chat button",
+        "use the chat assistant",
+        "practice with the chat"
+      ]
     }
   ],
   "predicates": [
@@ -20670,6 +20701,30 @@
       "object": "follow_up",
       "cardinality": "N:N",
       "definition": "Career Ascent gives students a self-paced way to practice Follow-up: planning follow-up messages."
+    },
+    {
+      "id": "career_ascent_uses_ask_the_foundation",
+      "subject": "career_ascent",
+      "predicate": "uses",
+      "object": "ask_the_foundation",
+      "cardinality": "N:N",
+      "definition": "Career Ascent activities send learners to Ask the Foundation for feedback and practice."
+    },
+    {
+      "id": "ask_the_foundation_supports_interviewing",
+      "subject": "ask_the_foundation",
+      "predicate": "supports",
+      "object": "interviewing",
+      "cardinality": "N:N",
+      "definition": "Ask the Foundation lets a student practice interview answers with an assistant playing the interviewer."
+    },
+    {
+      "id": "ask_the_foundation_supports_resume_resource",
+      "subject": "ask_the_foundation",
+      "predicate": "supports",
+      "object": "resume_resource",
+      "cardinality": "N:N",
+      "definition": "Ask the Foundation gives feedback on a resume a student attaches."
     }
   ],
   "business_rules": [
@@ -21338,7 +21393,7 @@
       "weeks": [
         1
       ],
-      "wiki_page": "Vulnerability and Trust"
+      "wiki_page": "Dare To Lead"
     },
     {
       "concept": "grit",
@@ -21349,7 +21404,7 @@
         4,
         5
       ],
-      "wiki_page": "Grit and Perseverance"
+      "wiki_page": "Grit"
     },
     {
       "concept": "growth_mindset",
@@ -21358,7 +21413,7 @@
       "weeks": [
         1
       ],
-      "wiki_page": null
+      "wiki_page": "Mindset"
     },
     {
       "concept": "purpose",
@@ -21369,11 +21424,11 @@
         3,
         5
       ],
-      "wiki_page": "Purpose Driven Approach"
+      "wiki_page": "Start with Why"
     },
     {
       "concept": "networking",
-      "work": "Work Out Loud",
+      "work": "Working Out Loud",
       "author": "John Stepper",
       "weeks": [
         4
@@ -21387,7 +21442,7 @@
       "weeks": [
         5
       ],
-      "wiki_page": "Lean Startup Methodology"
+      "wiki_page": "The Lean Startup"
     },
     {
       "concept": "receiving_feedback",
@@ -21405,7 +21460,7 @@
       "weeks": [
         6
       ],
-      "wiki_page": "Power of Appreciation"
+      "wiki_page": "Focus on the Good Stuff"
     },
     {
       "concept": "learning_from_regret",
@@ -21414,7 +21469,7 @@
       "weeks": [
         6
       ],
-      "wiki_page": "Learning from Regret"
+      "wiki_page": "The Power of Regret"
     },
     {
       "concept": "right_kind_of_wrong",
@@ -21447,7 +21502,7 @@
         "partnership"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21460,7 +21515,7 @@
         "circle"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "find_circle",
         "list_active_circles"
@@ -21473,7 +21528,7 @@
         "onboarding_survey"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21485,7 +21540,7 @@
         "feedback_survey"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21497,7 +21552,7 @@
         "volunteer"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21509,7 +21564,7 @@
         "substitute_request"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21526,7 +21581,7 @@
         "recording"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "find_session_recordings"
       ]
@@ -21538,7 +21593,7 @@
         "book"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "search_book_catalog",
         "inspect_book_request"
@@ -21551,7 +21606,7 @@
         "book_request"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "search_book_catalog",
         "inspect_book_request"
@@ -21564,7 +21619,7 @@
         "portal_feedback"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21581,7 +21636,7 @@
         "career_mentor"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "resolve_student_or_mentor_record"
       ]
@@ -21593,7 +21648,7 @@
         "partner"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21605,7 +21660,7 @@
         "career_circle_program"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
       ]
@@ -21617,20 +21672,90 @@
         "academic_period"
       ],
       "retrieval_mode": "exact_class_mapping",
-      "runtime_tool_binding": "unresolved",
+      "runtime_tool_binding": "dataverse_backend",
       "lookup_intents": [
         "retrieve_records_for_mapped_concept"
+      ]
+    },
+    {
+      "table": "suj_onlinecourse",
+      "maps_to": "Online Course",
+      "notes": "One row per online course (Career Ascent, Mentor Handbook).",
+      "class_ids": [
+        "career_ascent",
+        "mentor_handbook"
+      ],
+      "retrieval_mode": "exact_class_mapping",
+      "runtime_tool_binding": "dataverse_backend",
+      "lookup_intents": [
+        "retrieve_course_details"
+      ]
+    },
+    {
+      "table": "suj_onlinecoursesection",
+      "maps_to": "Online Course Section",
+      "notes": "Sections of a course, each opening with one video.",
+      "class_ids": [
+        "career_ascent",
+        "mentor_handbook"
+      ],
+      "retrieval_mode": "exact_class_mapping",
+      "runtime_tool_binding": "dataverse_backend",
+      "lookup_intents": [
+        "list_course_sections"
+      ]
+    },
+    {
+      "table": "suj_onlinecourseactivity",
+      "maps_to": "Online Course Activity",
+      "notes": "Activities within a section, usually a link to an outside tool with written instructions.",
+      "class_ids": [
+        "career_ascent",
+        "mentor_handbook"
+      ],
+      "retrieval_mode": "exact_class_mapping",
+      "runtime_tool_binding": "dataverse_backend",
+      "lookup_intents": [
+        "list_course_activities"
+      ]
+    },
+    {
+      "table": "suj_onlinecourseenrollment",
+      "maps_to": "Online Course Enrollment",
+      "notes": "A learner's enrollment. Individual student record: never disclosed by a public agent (br_student_privacy).",
+      "class_ids": [
+        "career_ascent",
+        "student"
+      ],
+      "retrieval_mode": "exact_class_mapping",
+      "runtime_tool_binding": "dataverse_backend",
+      "lookup_intents": [
+        "none_for_public_agents"
+      ]
+    },
+    {
+      "table": "suj_onlinecourseactivityprogress",
+      "maps_to": "Online Course Activity Progress",
+      "notes": "A learner's activity completions. Individual student record: never disclosed by a public agent (br_student_privacy).",
+      "class_ids": [
+        "career_ascent",
+        "student"
+      ],
+      "retrieval_mode": "exact_class_mapping",
+      "runtime_tool_binding": "dataverse_backend",
+      "lookup_intents": [
+        "none_for_public_agents"
       ]
     }
   ],
   "schema_gaps": [
     {
       "id": "gap_circle_session_relationship",
-      "description": "Confirm the Dataverse representation of the six Session records belonging to each Circle."
+      "description": "Confirm the Dataverse representation of the six Session records belonging to each Circle. A Dataverse search in Dec 2026 found no Session table; sessions may exist only as Teams meetings and Circle Notes."
     },
     {
       "id": "gap_donation_mapping",
-      "description": "Confirm the Dataverse table and fields representing Donations."
+      "description": "Confirm where Donations are recorded. A Dataverse search in Dec 2026 found no donation table, so they may be tracked outside Dataverse."
     },
     {
       "id": "gap_mentor_role",
@@ -21638,14 +21763,6 @@
     }
   ],
   "content_gaps": [
-    {
-      "id": "cg_growth_mindset_page",
-      "concepts": [
-        "growth_mindset"
-      ],
-      "observed": "No wiki page. Mindset is a shipped book and the concept has outside content, but the wiki mentions it only inside the Grit page.",
-      "suggested_action": "Add a Growth Mindset wiki page like the other framework pages."
-    },
     {
       "id": "cg_no_first_party_page",
       "concepts": [
@@ -21713,7 +21830,7 @@
         "donor",
         "partner"
       ],
-      "observed": "Past Students, Mentors, Donors, and Partners have no page or quick link of their own. The past stage leans on Spotlights, Impact Reports, and re-entry links.",
+      "observed": "Past Students, Mentors, Donors, and Partners have no page or quick link of their own. The past stage leans on Spotlights, Impact Reports, and re-entry links. The wiki University of Missouri page lists a LinkedIn group for previous cohorts (go.sujeeth.org/mizzou), which no class or quick link points to yet.",
       "suggested_action": "Decide what the Foundation offers people after a term ends, such as an alumni update or a past-mentor note."
     },
     {
@@ -21740,7 +21857,7 @@
         "program_statistics",
         "circle"
       ],
-      "observed": "Chunks of sujeeth.org/circle that cover resumes and networking carried donation and program_statistics tags. A broad alias is the likely cause. Candidates: giving, contribute, contribution under donation; statistics, stats under program_statistics.",
+      "observed": "Chunks of sujeeth.org/circle that cover resumes and networking carried donation and program_statistics tags. A broad alias is the likely cause. Candidates: giving, contribute, contribution under donation; statistics, stats under program_statistics. Update 1.15.13: giving, contribute and contribution under donation now require \"the Foundation\"; statistics and stats under program_statistics remain.",
       "suggested_action": "Run POST /api/index/retag-preview and read which alias produced each tag. Remove or narrow the offender instead of guessing. Not changed in 1.9.0 because removing aliases also removes query matching."
     },
     {
@@ -21794,7 +21911,11 @@
         "pursue",
         "first_job",
         "week",
-        "receiving_feedback"
+        "receiving_feedback",
+        "career_ascent",
+        "base_camp",
+        "mentor_handbook",
+        "ask_the_foundation"
       ],
       "crawl_policy": {
         "mode": "domain",
@@ -22486,7 +22607,7 @@
     "domain_association_field": "associated_concepts",
     "all_domain_concepts_must_match_class_ids": true,
     "unresolved_domain_concepts": [],
-    "validation_note": "Every associated_concepts value in every domain must reference a class id. Every relationship predicate must be listed in predicates. Every class must have a category listed in class_categories. tests/test_ontology.py enforces these. Every class has audiences drawn from personas. Every persona stage lists class ids tagged for that persona and quick link ids. programs_portal is a class, so every domain that lists it resolves.",
+    "validation_note": "Every associated_concepts value in every domain must reference a class id. Every relationship predicate must be listed in predicates. Every class must have a category listed in class_categories. tests/test_ontology.py enforces these. Every class has audiences drawn from personas. Every persona stage lists class ids tagged for that persona and quick link ids.",
     "retrieval_configuration": {
       "domain_associations_must_match_class_ids": true,
       "mcp_tool_names_must_be_runtime_discovered": true,
@@ -22641,7 +22762,7 @@
               "equals": false
             },
             "otherwise": "Keep existing object_to_subject illustrates behavior.",
-            "runtime_status": "requires_mcp_and_search_implementation; ontology metadata alone does not enforce filtering"
+            "runtime_status": "implemented in mcp (is_feelings_api_only_edge skips these edges in generic expansion)"
           }
         }
       }
@@ -22722,8 +22843,8 @@
       "domain_registry_ref": "domains"
     },
     "mcp": {
-      "integration_status": "partially_modeled_runtime_binding_unresolved",
-      "server_name": null,
+      "integration_status": "connected; tool names are discovered at runtime",
+      "server_name": "Career Compass by the Sujeeth Foundation (https://mcp.sujeeth.org/mcp) for search; the Sujeeth Foundation Backend connector (read-only) for Dataverse",
       "server_version": null,
       "tool_names": null,
       "binding_rule": "Discover the actual connected MCP tool registry and schemas at runtime. Never infer or invent tool names, argument names, IDs, or supported operations from ontology labels.",
@@ -22756,7 +22877,7 @@
           ],
           "known_filter": "Active Circle uses statecode = 0.",
           "known_join_note": "Career Mentor is a contact row with suj_ismentor = true, linked to a Circle through suj_circle.",
-          "runtime_tool_binding": "unresolved",
+          "runtime_tool_binding": "dataverse_backend",
           "privacy_rule": "Do not expose student-specific information or mentor contact details."
         },
         {
@@ -22781,7 +22902,7 @@
             "retrieve_circle_notes",
             "return_recording_link_if_present"
           ],
-          "runtime_tool_binding": "unresolved",
+          "runtime_tool_binding": "dataverse_backend",
           "do_not_guess_missing_links": true
         },
         {
@@ -22796,7 +22917,7 @@
             "suj_book",
             "suj_bookrequest"
           ],
-          "runtime_tool_binding": "unresolved",
+          "runtime_tool_binding": "dataverse_backend",
           "business_rule_refs": [
             "br_book_limit",
             "br_book_request_partnership"
@@ -22921,7 +23042,7 @@
         "stage_4": "Apply guardrails and return at most three relevant lenses unless more requested.",
         "fallback": "For emotion definitions, explain the emotion first. For unclear intent, ask a brief clarifying question only if it changes the answer.",
         "weights": "Relevance weights are editorial priors, not calibrated probabilities.",
-        "runtime_note": "Feelings API implements deterministic ranking; MCP routing and generic search exclusion require separate runtime changes."
+        "runtime_note": "Feelings API ranks deterministically; MCP calls it (add_feelings_frameworks) and excludes feelings-only edges from generic search."
       },
       "evaluation_suite": "tests/test_emotion_graph.py",
       "routing": {
@@ -22932,7 +23053,7 @@
         "generic_search": "Skip retrieval.general_search_expand=false edges during generic illustrates traversal; keep all other illustrates edges eligible.",
         "fallback": "If the feelings endpoint is unavailable, return a clear degraded result or use explicitly marked generic search edges only; do not silently re-expand all emotion edges.",
         "mixed_questions": "Emotion route and career route may both run; deduplicate concepts before searching.",
-        "runtime_status": "contract_only_pending_mcp_and_search_changes"
+        "runtime_status": "implemented in mcp"
       }
     },
     "emotional_learning_domain_group": {
@@ -22949,7 +23070,7 @@
         "medicine.yale.edu"
       ],
       "routing": "Resolve emotional_learning to its directly associated domains; retain original concept-domain associations.",
-      "runtime_status": "ontology_contract_only_pending_mcp_support"
+      "runtime_status": "ontology_contract_only: no service reads this group yet"
     }
   },
   "relationship_semantics": {
@@ -23026,7 +23147,7 @@
       },
       {
         "type": "audit_coverage",
-        "reason": "Every relationship now carries an explicit audit_status; status counts equal the relationship total."
+        "reason": "Every relationship has an audit_status once loaded. Edges at the default status take it from edge_defaults instead of repeating it; status counts equal the relationship total."
       }
     ],
     "needs_confirmation": [
@@ -23133,12 +23254,24 @@
       {
         "relationship": "career_ascent_supports_follow_up",
         "reason": "Added in 1.15.13 from the Career Ascent wiki page's section list and not yet editorially confirmed. Confirm that 'supports' (provides material for) is the intended link between the course and this skill."
+      },
+      {
+        "relationship": "career_ascent_uses_ask_the_foundation",
+        "reason": "Added in 1.15.14 from the Ask the Foundation and Career Ascent wiki pages; not yet editorially confirmed."
+      },
+      {
+        "relationship": "ask_the_foundation_supports_interviewing",
+        "reason": "Added in 1.15.14 from the Ask the Foundation and Career Ascent wiki pages; not yet editorially confirmed."
+      },
+      {
+        "relationship": "ask_the_foundation_supports_resume_resource",
+        "reason": "Added in 1.15.14 from the Ask the Foundation and Career Ascent wiki pages; not yet editorially confirmed."
       }
     ],
     "review_status_counts": {
       "consistent_with_current_definitions": 819,
       "proposed_for_editorial_review": 340,
-      "needs_confirmation": 26,
+      "needs_confirmation": 29,
       "revised": 1
     },
     "edge_defaults": {

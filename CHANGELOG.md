@@ -2,6 +2,21 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.14 changes
+
+Stale-content pass, checked against the website repo, the wiki repo, the mcp code and the production Dataverse schema (read-only).
+
+- **sujeeth.org associations:** `career_ascent`, `base_camp`, `mentor_handbook` and the new `ask_the_foundation` are associated with sujeeth.org (the home page describes Career Ascent and the Mentor Handbook). Before this, website search never ran for them. Run `index/retag` for sujeeth.org after deploy so existing pages pick up the tags.
+- **New class `ask_the_foundation`:** the chat assistant on sujeeth.org and the portal. It has a wiki page and Career Ascent activities rely on it, but questions about it matched nothing. Linked to Career Ascent (`uses`) and to interviewing and resume practice (`supports`), marked `needs_confirmation`.
+- **Wiki page names in `framework_sources`** were all out of date (for example "Grit and Perseverance", "Purpose Driven Approach"). Now match the wiki: Dare To Lead, Grit, Mindset, Start with Why, Working Out Loud, The Lean Startup, Focus on the Good Stuff, The Power of Regret. "Work Out Loud" corrected to "Working Out Loud".
+- **Removed `cg_growth_mindset_page`:** the wiki now has a Mindset page.
+- **Runtime notes:** the feelings routing and feelings-only edge filter were marked pending MCP work; MCP implements both. `retrieval_configuration.mcp` and every Dataverse mapping said the runtime binding was unresolved; they now name Career Compass and the read-only Backend connector (tool names are still discovered at runtime). `emotional_learning_domain_group` is now marked as read by no service.
+- **Dataverse mappings for the online courses:** `suj_onlinecourse`, `suj_onlinecoursesection`, `suj_onlinecourseactivity` map to `career_ascent` and `mentor_handbook`; `suj_onlinecourseenrollment` and `suj_onlinecourseactivityprogress` are marked as individual student records that public agents never disclose. The donation and session schema gaps now say no such table was found.
+- **Definitions:** `career_ascent` (sections, where it is taken, payment), `mentor_handbook` (an online course, not a document), `programs_portal` (Base Camp and the courses, not only books and volunteering). Course-for-mentors phrases added.
+- **Persona stages:** prospective students now start from `career_ascent` and `base_camp`; current students and mentors include `ask_the_foundation`.
+- **Stale audit text:** the relationship audit said every edge carries an explicit status, which stopped being true in 1.15.13. `cg_tag_precision` and `cg_past_stage_content` updated. `last_updated` set.
+- A test that required the routing status to say "pending_mcp" now requires "implemented".
+
 ## Version 1.15.13 changes
 
 A full review of ontology.json for conflicts, redundancy, coverage and findability.
