@@ -1,5 +1,5 @@
 {
-  "ontology_version": "1.15.10-proposed",
+  "ontology_version": "1.15.11-proposed",
   "last_updated": "2026-12-02",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
@@ -754,8 +754,6 @@
         "cohort",
         "club",
         "circles",
-        "group",
-        "groups",
         "my group"
       ],
       "query_phrases": [
@@ -5206,7 +5204,20 @@
         "online course",
         "self-paced course"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "sign up for a career circle",
+        "sign up for career circles",
+        "join a career circle",
+        "enroll in a career circle",
+        "apply for a career circle",
+        "register for a career circle",
+        "get into a career circle",
+        "join career circles",
+        "enroll in career circles",
+        "apply for career circles",
+        "register for career circles",
+        "how do i join career circles"
+      ]
     },
     {
       "id": "mentor_handbook",
@@ -23807,12 +23818,40 @@
       {
         "relationship": "spotlight_illustrates_volunteer",
         "reason": "This overlaps with Spotlight features Volunteer. Keep both only if 'features' means who is profiled and 'illustrates' is intentionally used to retrieve the Spotlight as an example of volunteering."
+      },
+      {
+        "relationship": "career_ascent_complements_career_circle_program",
+        "reason": "Added with the Career Ascent product in 1.15.10 and not yet editorially confirmed. 'Complements' means the two are best read together; confirm that is the intended relationship between the online course and the Career Circle Program."
+      },
+      {
+        "relationship": "career_ascent_targets_student",
+        "reason": "Added with the Career Ascent product in 1.15.10 and not yet editorially confirmed. Confirm that 'targets' (directed toward achieving) is the right predicate for the course's audience."
+      },
+      {
+        "relationship": "mentor_handbook_describes_career_mentor",
+        "reason": "Added with the Mentor Handbook product in 1.15.10 and not yet editorially confirmed. Confirm that 'describes' fits a handbook that also teaches the role."
+      },
+      {
+        "relationship": "mentor_handbook_describes_session",
+        "reason": "Added with the Mentor Handbook product in 1.15.10 and not yet editorially confirmed. Confirm that 'describes' fits how the handbook covers running a Session."
+      },
+      {
+        "relationship": "base_camp_hosts_career_circle_program",
+        "reason": "Added with Base Camp in 1.15.10 and not yet editorially confirmed. Base Camp is the launching point; confirm that 'hosts' (runs under it) is the right predicate."
+      },
+      {
+        "relationship": "base_camp_hosts_career_ascent",
+        "reason": "Added with Base Camp in 1.15.10 and not yet editorially confirmed. Base Camp is the launching point; confirm that 'hosts' (runs under it) is the right predicate."
+      },
+      {
+        "relationship": "base_camp_hosts_mentor_handbook",
+        "reason": "Added with Base Camp in 1.15.10 and not yet editorially confirmed. Base Camp is the launching point; confirm that 'hosts' (runs under it) is the right predicate."
       }
     ],
     "review_status_counts": {
-      "consistent_with_current_definitions": 818,
+      "consistent_with_current_definitions": 819,
       "proposed_for_editorial_review": 340,
-      "needs_confirmation": 12,
+      "needs_confirmation": 19,
       "revised": 1
     },
     "edge_defaults": {
