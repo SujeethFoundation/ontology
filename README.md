@@ -42,7 +42,7 @@ The chat endpoint that used to live in this app is now in the `chat` repo.
 - GitHub and `github-wiki-see.page` are removed. Continue using the existing Wiki Search service separately.
 - Domain crawling and search permissions are controlled only by the ontology.
 - The crawler reads `GET /api/ontology/crawl-manifest`; search reads `GET /api/ontology/search-manifest`.
-- `mcp`, `chat` and `websearch` match questions to concepts through `GET /api/ontology/catalog`, the slim ontology (below), so none of them downloads the 850 KB file.
+- `mcp`, `chat` and `websearch` match questions to concepts through `GET /api/ontology/catalog`, the slim ontology (below), so none of them downloads the whole file (about 820 KB).
 - `crawl_enabled` and `search_enabled` are independent.
 - A domain is crawled only when `crawl_enabled` is true, and searched only when `search_enabled` is true. Turn a domain off by changing its flags here after review.
 - `manual_only` domains (`app.candid.org` and `portal.sujeeth.org`) are `search_enabled` but not `crawl_enabled`. Their pages are added by hand to the websearch index. Establish a public-content boundary and authorization before turning crawl on for `portal.sujeeth.org`.
@@ -105,7 +105,7 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:7071/api/ontology/domain-r
 
 ## Slim catalog
 
-`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 210 KB against 820 KB for `ontology.json`. Since catalog version 2 the Feelings-API-only edges come as compact `feelings_api_edges` pairs with a `feeling_intents` list; MCP rebuilds them (`expand_feelings_edges`). It also carries the search-enabled `domains` and the `quick_links`, so one conditional request (and one ETag) covers what MCP reads. It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
+`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 220 KB against 820 KB for `ontology.json`. Since catalog version 2 the Feelings-API-only edges come as compact `feelings_api_edges` pairs with a `feeling_intents` list; MCP rebuilds them (`expand_feelings_edges`). It also carries the search-enabled `domains` and the `quick_links`, so one conditional request (and one ETag) covers what MCP reads. It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
 
 | Kept | Dropped |
 | --- | --- |
