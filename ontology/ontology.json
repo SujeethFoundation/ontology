@@ -23226,13 +23226,13 @@
     },
     {
       "id": "career_ascent_course",
-      "title": "Start Career Ascent",
+      "title": "Sign up for Career Ascent",
       "url": "https://portal.sujeeth.org/ascent/",
       "kind": "course",
       "concepts": [
         "career_ascent"
       ],
-      "description": "The self-paced online course for students: a finished resume, LinkedIn profile, networking plan, interview story and follow-up routine, on your own schedule. Open to any student, whether or not their school runs a Career Circle.",
+      "description": "Sign up for Career Ascent on the Sujeeth Foundation Portal: the self-paced online course for students, with a one-time payment and lasting access. Any student can enroll, whether or not their school runs a Career Circle.",
       "audiences": [
         "student"
       ]

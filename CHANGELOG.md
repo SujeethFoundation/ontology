@@ -4,7 +4,7 @@ Release notes moved out of the README. They are in the order changes were made, 
 
 ## Version 1.15.12 changes
 
-- Added the `career_ascent_course` quick link (https://portal.sujeeth.org/ascent/), tied to the `career_ascent` concept, and listed it as an entry point for prospective students. MCP pins a quick link in the first result seat when the question names its concepts directly, so a student who asks how to sign up for a Career Circle now sees Career Ascent first. In 1.15.11 the question matched Career Ascent, but its page came back last, behind the Career Circles and Program Overview pages, and the agent answered from those.
+- Added the `career_ascent_course` quick link ("Sign up for Career Ascent", https://portal.sujeeth.org/ascent/), tied to the `career_ascent` concept, and listed it as an entry point for prospective students. MCP pins a quick link in the first result seat when the question names its concepts directly, so a student who asks how to sign up for a Career Circle now sees Career Ascent first. In 1.15.11 the question matched Career Ascent, but its page came back last, behind the Career Circles and Program Overview pages, and the agent answered from those.
 - Version bump so MCP's cached plans (keyed by ontology version) are not served under 1.15.11.
 
 ## Version 1.15.11 changes
