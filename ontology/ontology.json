@@ -85,7 +85,7 @@
           "entry_points": [
             "career_ascent_course"
           ],
-          "note": "There is no public sign-up link for students. They join through a Partner school or club."
+          "note": "A student joins a Career Circle through a Partner school or club; there is no public sign-up link for circles. Any student can sign up for Career Ascent directly with the career_ascent_course link, so recommend it when a student asks how to join or sign up."
         },
         "current": {
           "goal": "Prepare for this week's Session and act on it.",
@@ -21817,13 +21817,14 @@
       "term": "sign up / get involved",
       "candidates": [
         "circle",
+        "career_ascent",
         "volunteer",
         "donation",
         "partnership"
       ],
       "default": null,
       "by_persona": {
-        "student": "circle",
+        "student": "career_ascent",
         "mentor": "volunteer",
         "donor": "donation",
         "partner": "partnership"
@@ -22449,8 +22450,8 @@
         "student",
         "circle"
       ],
-      "observed": "No quick link or public page tells a prospective Student how to join a Circle.",
-      "suggested_action": "Add a student sign-up or 'ask your school' page and a quick link for it."
+      "observed": "No quick link or public page tells a prospective Student how to join a Circle. Career Ascent now has a sign-up quick link (career_ascent_course), so a student asking how to sign up has a direct path.",
+      "suggested_action": "Add an 'ask your school' page and a quick link for joining a Circle."
     },
     {
       "id": "cg_past_stage_content",

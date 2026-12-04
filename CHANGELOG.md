@@ -5,6 +5,8 @@ Release notes moved out of the README. They are in the order changes were made, 
 ## Version 1.15.12 changes
 
 - Added the `career_ascent_course` quick link ("Sign up for Career Ascent", https://portal.sujeeth.org/ascent/), tied to the `career_ascent` concept, and listed it as an entry point for prospective students. MCP pins a quick link in the first result seat when the question names its concepts directly, so a student who asks how to sign up for a Career Circle now sees Career Ascent first. In 1.15.11 the question matched Career Ascent, but its page came back last, behind the Career Circles and Program Overview pages, and the agent answered from those.
+- Pointed the "sign up / get involved" term at `career_ascent` for students (it pointed at `circle`), added `career_ascent` to its candidates, and updated the `cg_student_sign_up` gap to say Career Ascent now has a sign-up link and only circles still lack one.
+- Rewrote the student prospective-stage note, which said there is no public sign-up link for students. It now says circles are joined through a partner school or club, and that Career Ascent can be joined directly.
 - Version bump so MCP's cached plans (keyed by ontology version) are not served under 1.15.11.
 
 ## Version 1.15.11 changes
