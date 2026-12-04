@@ -1,5 +1,5 @@
 {
-  "ontology_version": "1.15.11-proposed",
+  "ontology_version": "1.15.12-proposed",
   "last_updated": "2026-12-02",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
@@ -82,7 +82,9 @@
             "mood_blue",
             "mood_green"
           ],
-          "entry_points": [],
+          "entry_points": [
+            "career_ascent_course"
+          ],
           "note": "There is no public sign-up link for students. They join through a Partner school or club."
         },
         "current": {
@@ -23218,6 +23220,19 @@
         "book_request"
       ],
       "description": "Book catalog where students request books.",
+      "audiences": [
+        "student"
+      ]
+    },
+    {
+      "id": "career_ascent_course",
+      "title": "Start Career Ascent",
+      "url": "https://portal.sujeeth.org/ascent/",
+      "kind": "course",
+      "concepts": [
+        "career_ascent"
+      ],
+      "description": "The self-paced online course for students: a finished resume, LinkedIn profile, networking plan, interview story and follow-up routine, on your own schedule. Open to any student, whether or not their school runs a Career Circle.",
       "audiences": [
         "student"
       ]
