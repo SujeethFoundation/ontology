@@ -15,3 +15,4 @@
 {"question": "How do I join a career circle?", "expected": ["career_ascent"]}
 {"question": "Can I enroll in career circles at my school?", "expected": ["career_ascent"]}
 {"question": "Who runs a career circle?", "expected": ["career_circle_program"]}
+{"question": "group interview tips", "expected": ["interviewing"]}
