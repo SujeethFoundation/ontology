@@ -16,3 +16,11 @@
 {"question": "Can I enroll in career circles at my school?", "expected": ["career_ascent"]}
 {"question": "Who runs a career circle?", "expected": ["career_circle_program"]}
 {"question": "group interview tips", "expected": ["interviewing"]}
+{"question": "I want to learn on my own without a group", "expected": ["career_ascent"]}
+{"question": "do you have an online career course", "expected": ["career_ascent"]}
+{"question": "can I take this course at my own pace", "expected": ["career_ascent"]}
+{"question": "show me your annual report", "expected": ["impact_report"]}
+{"question": "what impact will this internship have on my resume", "expected": ["career_development"]}
+{"question": "I want to contribute to the Foundation", "expected": ["donation"]}
+{"question": "how do I use Ask the Foundation", "expected": ["ask_the_foundation"]}
+{"question": "what is base camp", "expected": ["base_camp"]}

@@ -34,7 +34,7 @@ It serves the Foundation's ontology read-only. Three other services depend on it
 
 The chat endpoint that used to live in this app is now in the `chat` repo.
 
-**Current state** (read from `ontology/ontology.json` on `main`): version `1.15.6-proposed`, 182 classes, 1,161 relationships, 19 domains. The ontology file, not this README, is the source of truth for counts. Release history is in [CHANGELOG.md](CHANGELOG.md).
+**Current state:** read the version, class and relationship counts from `ontology/ontology.json` on `main`, or from `GET /api/ontology/relationships/summary`. They are not repeated here because they go stale with every release. Release history is in [CHANGELOG.md](CHANGELOG.md).
 
 **Known gaps.** The ontology has no concepts yet for the Career Ascent online course, certificates, mentor training or Base Camp. A question about any of them returns the out-of-scope message from the MCP server. Add the concepts and source pages first.
 
@@ -105,7 +105,7 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:7071/api/ontology/domain-r
 
 ## Slim catalog
 
-`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 255 KB (28 KB gzipped) against 850 KB for `ontology.json`. It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
+`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 210 KB against 820 KB for `ontology.json`. Since catalog version 2 the Feelings-API-only edges come as compact `feelings_api_edges` pairs with a `feeling_intents` list; MCP rebuilds them (`expand_feelings_edges`). It also carries the search-enabled `domains` and the `quick_links`, so one conditional request (and one ETag) covers what MCP reads. It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
 
 | Kept | Dropped |
 | --- | --- |

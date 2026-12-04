@@ -121,7 +121,7 @@ def test_relationship_audit_metadata_is_normalized_without_changing_loaded_edges
 
 def test_relationship_audit_storage_is_smaller_than_repeated_edge_metadata():
     audit = ONTOLOGY["relationship_audit"]
-    assert len(audit["needs_confirmation"]) == 19
+    assert len(audit["needs_confirmation"]) == 29
     assert set(audit["edge_overrides"]) == {"spotlight_features_volunteer", "networking_supports_referral"}
 
 
