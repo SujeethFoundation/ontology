@@ -2,6 +2,18 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.13 changes
+
+A full review of ontology.json for conflicts, redundancy, coverage and findability.
+
+- **Smaller file, same loaded data.** Removed the explicit `audit_status: consistent_with_current_definitions` from 806 edges. The loader already supplies it from `relationship_audit.edge_defaults`, so every pre-existing edge loads identically (checked edge by edge) and the slim catalog is unchanged. The file is about 45 KB smaller after the additions below.
+- **Career Ascent in places that only knew circles.** `student` and `sujeeth_foundation` definitions, the student prospective stage goal, the `student.prospective -> student.current` and `student.current -> student.past` transitions, `default_persona.start_with`, `persona_inference.when_unclear_default` and `foundation_purpose.how_it_works` now include Career Ascent.
+- **Graph coverage.** Career Ascent was linked only to the circle program, students and Base Camp. Added `supports` edges to the skills its sections teach: `resume_resource`, `linkedin_profile`, `networking`, `researching_people`, `interviewing`, `job_application_strategy`, `follow_up`. They are listed as `needs_confirmation` like the other product edges. `supports` does not expand search, so this changes the graph, not rankings.
+- **Findability.** Added self-paced phrases to `career_ascent` ("study on my own", "at my own pace", "online career course", "without a mentor", "without a group" and others), so students who describe the course without naming it now match it.
+- **False positives.** Replaced the bare `giving` alias on `donation` (it matched "giving feedback to my manager") with "giving to the Foundation", and the bare `contribute` and `contribution` aliases (they matched "contribute to my team") with "contribute to the Foundation" and "contribution to the Foundation". Replaced the bare `impact` alias on `impact_report` (it matched "what impact will this have on my resume") with "our impact", which keeps the home page's "Our Impact" wording tagged. This also addresses part of `cg_tag_precision`.
+- **Stale records.** Removed the `cg_portal_concept` and `cg_right_kind_of_wrong_domain` content gaps, whose own text says they were fixed in 1.9.0 and 1.6.0.
+- Version bump so MCP's cached plans (keyed by ontology version) are not served under 1.15.12.
+
 ## Version 1.15.12 changes
 
 - Added the `career_ascent_course` quick link ("Sign up for Career Ascent", https://portal.sujeeth.org/ascent/), tied to the `career_ascent` concept, and listed it as an entry point for prospective students. MCP pins a quick link in the first result seat when the question names its concepts directly, so a student who asks how to sign up for a Career Circle now sees Career Ascent first. In 1.15.11 the question matched Career Ascent, but its page came back last, behind the Career Circles and Program Overview pages, and the agent answered from those.

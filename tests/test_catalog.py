@@ -5,7 +5,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from catalog import slim_body, slim_catalog  # noqa: E402
 
-FULL = json.loads((Path(__file__).parents[1] / "ontology" / "ontology.json").read_text(encoding="utf-8"))
+from function_app import load_ontology  # noqa: E402
+
+# What the services are served: the file with the audit defaults applied. The raw file leaves out defaults the loader supplies.
+FULL = load_ontology()
 SLIM = slim_catalog(FULL)
 
 
