@@ -2,6 +2,11 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.11 changes
+
+- Added sign-up phrases to `career_ascent` ("sign up for a career circle", "join a career circle", "enroll in", "apply for", "register for", "get into", "how do I join career circles"). A student asking how to sign up for a Career Circle now matches Career Ascent as well as `career_circle_program`, so the Career Ascent page is in the results and the agent can recommend it. Before this, those questions matched only the circle concepts. The phrases are specific to sign-up intent, so "What is a Career Circle?" still matches only `career_circle_program`.
+- Version bump so MCP's cached plans (keyed by ontology version) are not served for sign-up questions asked under 1.15.10.
+
 ## Version 1.15.10 changes
 
 - Renamed the `foundation_mcp` tool from "Sujeeth Foundation MCP Server" to "Career Compass". The id and URL are unchanged, and the old name is kept as an alias so questions that use it still match.

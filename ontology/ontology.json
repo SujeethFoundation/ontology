@@ -1,5 +1,5 @@
 {
-  "ontology_version": "1.15.10-proposed",
+  "ontology_version": "1.15.11-proposed",
   "last_updated": "2026-12-02",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
@@ -5206,7 +5206,16 @@
         "online course",
         "self-paced course"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "sign up for a career circle",
+        "sign up for career circles",
+        "join a career circle",
+        "enroll in a career circle",
+        "apply for a career circle",
+        "register for a career circle",
+        "get into a career circle",
+        "how do i join career circles"
+      ]
     },
     {
       "id": "mentor_handbook",

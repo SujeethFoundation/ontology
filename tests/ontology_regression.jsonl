@@ -11,3 +11,5 @@
 {"question": "how do I ask for a referral", "expected": ["referral"]}
 {"question": "how do I research a person before meeting them", "expected": ["researching_people"]}
 {"question": "how can i get a group talking", "expected": ["circle"]}
+{"question": "How can I sign up for a career circle?", "expected": ["career_circle_program", "career_ascent"]}
+{"question": "How do I join a career circle?", "expected": ["career_circle_program", "career_ascent"]}
