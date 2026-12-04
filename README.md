@@ -105,7 +105,7 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:7071/api/ontology/domain-r
 
 ## Slim catalog
 
-`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 210 KB against 820 KB for `ontology.json`. Since catalog version 2 the Feelings-API-only edges come as compact `feelings_api_edges` pairs with a `feeling_intents` list; MCP rebuilds them (`expand_feelings_edges`). It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
+`GET /api/ontology/catalog` returns what a service needs to match a question to concepts, about 210 KB against 820 KB for `ontology.json`. Since catalog version 2 the Feelings-API-only edges come as compact `feelings_api_edges` pairs with a `feeling_intents` list; MCP rebuilds them (`expand_feelings_edges`). It also carries the search-enabled `domains` and the `quick_links`, so one conditional request (and one ETag) covers what MCP reads. It is built by `catalog.py` from the same effective data the other routes serve, so edge defaults and overrides are applied and every service sees the same edges.
 
 | Kept | Dropped |
 | --- | --- |

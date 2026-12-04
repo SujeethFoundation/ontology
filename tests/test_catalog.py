@@ -94,3 +94,19 @@ def test_mcp_rebuilds_the_same_linked_pairs_and_intents():
     assert server.pairs_from_ontology(rebuilt) == server.pairs_from_ontology(v1)
     assert server.feeling_intents(SLIM) == server.feeling_intents(v1)
     assert sum(server.is_feelings_api_only_edge(r) for r in rebuilt["relationships"]) == len(SLIM["feelings_api_edges"])
+
+
+def test_the_catalog_carries_search_domains_and_quick_links():
+    """One request covers what MCP needs, so the ETag covers it too."""
+    search = [d for d in FULL["domains"] if d["search_enabled"]]
+    assert [d["domain"] for d in SLIM["domains"]] == [d["domain"] for d in search]
+    assert all(set(d) == {"domain", "search_enabled", "manual_only", "associated_concepts"} for d in SLIM["domains"])
+    assert SLIM["quick_links"] == FULL["quick_links"]
+
+
+def test_a_domain_change_changes_the_etag():
+    import copy
+    _, before = slim_body(FULL)
+    changed = copy.deepcopy(FULL)
+    next(d for d in changed["domains"] if d["search_enabled"])["associated_concepts"].append("career_ascent_x")
+    assert slim_body(changed)[1] != before

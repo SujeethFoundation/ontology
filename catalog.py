@@ -17,11 +17,15 @@ Kept:
                           with the feelings-only flags (expand_feelings_edges), so it still skips them in generic
                           expansion and still counts them as linked pairs. The ranking data stays in the Feelings API
   feeling_intents         the intent tags those edges carry, which MCP uses to validate a feeling question's intent
+  domains                 the search-enabled domains with the concepts each is associated with (no crawl policy), and
+  quick_links             the pinned links, so one request (and one ETag) covers everything MCP needs. Before version 2
+                          MCP asked /ontology/domains and /ontology/quick-links separately on every refresh, which cost
+                          two more calls and could pair a new catalog with old domains during a deploy
   preferred_terminology   as is
   personas                id and the language that signals each one
   ambiguous_terms, source_precedence   as is
 
-A consumer that needs more asks a specific route (feelings, domains, crawl-manifest) instead.
+A consumer that needs more asks a specific route (feelings, a domain's crawl policy, crawl-manifest) instead.
 """
 import hashlib
 import json
@@ -79,6 +83,10 @@ def slim_catalog(data):
         "personas": [_persona(p) for p in data.get("personas") or [] if isinstance(p, dict) and p.get("id")],
         "ambiguous_terms": data.get("ambiguous_terms") or [],
         "source_precedence": data.get("source_precedence") or [],
+        "domains": [{"domain": d["domain"], "search_enabled": True, "manual_only": bool(d.get("manual_only")),
+                     "associated_concepts": [c for c in d.get("associated_concepts") or [] if isinstance(c, str)]}
+                    for d in data.get("domains") or [] if isinstance(d, dict) and d.get("domain") and d.get("search_enabled")],
+        "quick_links": [q for q in data.get("quick_links") or [] if isinstance(q, dict)],
     }
 
 
