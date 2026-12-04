@@ -10,7 +10,13 @@ Kept:
                           feeling when mood_meter is an object)
   predicates              as is
   relationships           id, subject, predicate, object, search_behavior, weight and reason (a tool edge's fit and why
-                          it helps) and the two retrieval flags that decide whether an edge may expand a generic search
+                          it helps) and the two retrieval flags that decide whether an edge may expand a generic search.
+                          Feelings-API-only illustrates edges are not here: they were a third of the catalog, and the
+                          services only need to know they exist (see feelings_api_edges)
+  feelings_api_edges      [subject, object] for each Feelings-API-only illustrates edge. MCP puts them back as edges
+                          with the feelings-only flags (expand_feelings_edges), so it still skips them in generic
+                          expansion and still counts them as linked pairs. The ranking data stays in the Feelings API
+  feeling_intents         the intent tags those edges carry, which MCP uses to validate a feeling question's intent
   preferred_terminology   as is
   personas                id and the language that signals each one
   ambiguous_terms, source_precedence   as is
@@ -21,7 +27,7 @@ import hashlib
 import json
 
 RETRIEVAL_FLAGS = ("general_search_expand", "search_expansion")
-SLIM_VERSION = 1
+SLIM_VERSION = 2
 
 
 def _class(item):
@@ -51,14 +57,24 @@ def _persona(item):
     return out
 
 
+def _feelings_api_only(item):
+    retrieval = item.get("retrieval")
+    return (item.get("predicate") == "illustrates" and isinstance(retrieval, dict)
+            and (retrieval.get("general_search_expand") is False or retrieval.get("search_expansion") == "feelings_api_only"))
+
+
 def slim_catalog(data):
     """The slim ontology as a dict. data is the effective ontology (load_ontology())."""
+    relationships = [r for r in data.get("relationships") or [] if isinstance(r, dict)]
     return {
         "catalog_version": SLIM_VERSION,
         "ontology_version": data.get("ontology_version"),
         "classes": [_class(c) for c in data.get("classes") or [] if isinstance(c, dict)],
         "predicates": data.get("predicates") or [],
-        "relationships": [_relationship(r) for r in data.get("relationships") or [] if isinstance(r, dict)],
+        "relationships": [_relationship(r) for r in relationships if not _feelings_api_only(r)],
+        "feelings_api_edges": [[r["subject"], r["object"]] for r in relationships if _feelings_api_only(r)],
+        "feeling_intents": sorted({str(tag) for r in relationships if _feelings_api_only(r)
+                                   for tag in (r["retrieval"].get("intent_tags") or []) if isinstance(tag, str)}),
         "preferred_terminology": data.get("preferred_terminology") or [],
         "personas": [_persona(p) for p in data.get("personas") or [] if isinstance(p, dict) and p.get("id")],
         "ambiguous_terms": data.get("ambiguous_terms") or [],

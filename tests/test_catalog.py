@@ -19,7 +19,9 @@ def test_slim_is_a_fraction_of_the_file():
 
 def test_every_class_and_relationship_survives():
     assert [c["id"] for c in SLIM["classes"]] == [c["id"] for c in FULL["classes"]]
-    assert [r["id"] for r in SLIM["relationships"]] == [r["id"] for r in FULL["relationships"]]
+    full_pairs = [(r["subject"], r["object"]) for r in FULL["relationships"]]
+    slim_pairs = [(r["subject"], r["object"]) for r in SLIM["relationships"]] + [tuple(p) for p in SLIM["feelings_api_edges"]]
+    assert sorted(slim_pairs) == sorted(full_pairs)   # every edge is either a full relationship or a compact pair
     assert SLIM["ontology_version"] == FULL["ontology_version"]
 
 
@@ -57,3 +59,38 @@ def test_etag_ignores_changes_the_services_do_not_read():
     assert slim_body(changed)[1] == before
     changed["classes"][0]["aliases"] = ["a new alias"]
     assert slim_body(changed)[1] != before
+
+
+def test_feelings_api_edges_are_compact_and_complete():
+    only = [r for r in FULL["relationships"] if r["predicate"] == "illustrates"
+            and (r.get("retrieval") or {}).get("general_search_expand") is False]
+    assert only and len(SLIM["feelings_api_edges"]) == len(only)
+    assert {tuple(p) for p in SLIM["feelings_api_edges"]} == {(r["subject"], r["object"]) for r in only}
+    assert not any((r.get("retrieval") or {}).get("general_search_expand") is False for r in SLIM["relationships"])
+    tags = {t for r in only for t in r["retrieval"].get("intent_tags", [])}
+    assert tags and set(SLIM["feeling_intents"]) == tags
+    assert SLIM["catalog_version"] == 2
+
+
+def test_mcp_rebuilds_the_same_linked_pairs_and_intents():
+    """What MCP derives from the slim catalog matches what it derived from version 1, using MCP's own code."""
+    import os
+    mcp = os.environ.get("MCP_REPO_PATH") or str(Path(__file__).parents[2] / "mcp")
+    if not (Path(mcp) / "mcp_server.py").exists():
+        import pytest
+        pytest.skip("needs a checkout of the mcp repo (MCP_REPO_PATH)")
+    sys.path.insert(0, mcp)
+    try:
+        import mcp_server as server
+    except Exception:
+        import pytest
+        pytest.skip("the mcp requirements are not installed")
+    if not hasattr(server, "expand_feelings_edges"):
+        import pytest
+        pytest.skip("this mcp checkout predates catalog version 2")
+    v1 = {**SLIM, "relationships": [{k: v for k, v in r.items() if k != "audit_note"} for r in FULL["relationships"]]}
+    v1.pop("feelings_api_edges"); v1.pop("feeling_intents")
+    rebuilt = server.expand_feelings_edges(SLIM)
+    assert server.pairs_from_ontology(rebuilt) == server.pairs_from_ontology(v1)
+    assert server.feeling_intents(SLIM) == server.feeling_intents(v1)
+    assert sum(server.is_feelings_api_only_edge(r) for r in rebuilt["relationships"]) == len(SLIM["feelings_api_edges"])

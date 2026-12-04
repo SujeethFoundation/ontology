@@ -2,6 +2,13 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.15 changes: slim catalog version 2
+
+- **Feelings-only edges are compact in the slim catalog.** The 326 Feelings-API-only `illustrates` edges were a third of `/api/ontology/catalog`, though no matching code reads more than their two ends. Catalog version 2 sends them as `feelings_api_edges` (`[subject, object]` pairs) and their intent vocabulary as `feeling_intents`. The slim catalog drops from about 264 KB to 210 KB. The full ontology and the Feelings API are unchanged.
+- **Needs mcp with `expand_feelings_edges` deployed first.** MCP rebuilds the pairs as feelings-only edges, so generic expansion still skips them and linked pairs (which stop needless clarifying questions) are identical; checked with MCP's own code. An older MCP would lose those pairs.
+- **Fixes feeling intents.** Version 1 kept only the two retrieval flags on each edge and dropped `intent_tags`, so MCP's intent vocabulary was empty and it discarded every intent the model chose; the Feelings API always ranked frameworks without one. `feeling_intents` restores the 34 tags, so intent-aware ranking (`emotion_concept_mapping.ranking_policy.stage_3`) now takes effect.
+- Version bump so MCP's cached plans, which carry no intent, are not reused.
+
 ## Version 1.15.14 changes
 
 Stale-content pass, checked against the website repo, the wiki repo, the mcp code and the production Dataverse schema (read-only).
