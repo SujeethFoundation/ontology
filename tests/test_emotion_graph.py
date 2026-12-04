@@ -88,7 +88,7 @@ class EmotionGraphTests(unittest.TestCase):
         self.assertTrue(all(e.get("retrieval", {}).get("general_search_expand", True) for e in general_edges))
         routing = self.data["retrieval_configuration"]["emotion_concept_mapping"]["routing"]
         self.assertEqual("emotion_intent_first", routing["priority"])
-        self.assertIn("pending_mcp", routing["runtime_status"])
+        self.assertIn("implemented", routing["runtime_status"])  # mcp add_feelings_frameworks
 
     def test_intent_examples(self):
         cases = [
