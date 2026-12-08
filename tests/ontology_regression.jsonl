@@ -24,3 +24,10 @@
 {"question": "I want to contribute to the Foundation", "expected": ["donation"]}
 {"question": "how do I use Ask the Foundation", "expected": ["ask_the_foundation"]}
 {"question": "what is base camp", "expected": ["base_camp"]}
+{"question": "How should I sign up", "expected": ["career_ascent"]}
+{"question": "how do I sign up", "expected": ["career_ascent"]}
+{"question": "how do I enroll", "expected": ["career_ascent"]}
+{"question": "How do I sign up to mentor", "expected": ["career_mentor"]}
+{"question": "how do I sign up to volunteer", "expected": ["volunteer"]}
+{"question": "how do I sign up my school", "expected": ["partnership"]}
+{"question": "sign up for a LinkedIn account", "expected": ["linkedin_profile"]}
