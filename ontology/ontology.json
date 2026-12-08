@@ -1,6 +1,6 @@
 {
-  "ontology_version": "1.15.15-proposed",
-  "last_updated": "2026-12-04",
+  "ontology_version": "1.15.16-proposed",
+  "last_updated": "2026-12-08",
   "description": "Sujeeth Foundation domain ontology and governance configuration, including validated concepts used to associate approved external domains.",
   "foundation_purpose": {
     "mission": "Help college students network into their first jobs through professional mentorship, books, and career development programs.",
@@ -697,7 +697,10 @@
         "school partner",
         "partner with you",
         "my school partner",
-        "bring career circles to my school"
+        "bring career circles to my school",
+        "sign up my school",
+        "sign up our school",
+        "sign my school up"
       ]
     },
     {
@@ -860,7 +863,10 @@
         "get a group talking",
         "get my group to open up",
         "get everyone participating",
-        "quiet group"
+        "quiet group",
+        "sign up to mentor",
+        "sign up as a mentor",
+        "sign up to be a mentor"
       ]
     },
     {
@@ -880,7 +886,11 @@
         "sign up to volunteer",
         "become a mentor"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "sign up to volunteer",
+        "sign up as a volunteer",
+        "sign up to be a volunteer"
+      ]
     },
     {
       "id": "community_manager",
@@ -1163,7 +1173,10 @@
         "support our mission",
         "your gift"
       ],
-      "query_phrases": []
+      "query_phrases": [
+        "sign up to donate",
+        "sign up to give"
+      ]
     },
     {
       "id": "resume_resource",
@@ -1859,7 +1872,9 @@
         "improve my LinkedIn profile",
         "LinkedIn profile for college student",
         "use LinkedIn to find a job",
-        "connect with hiring managers"
+        "connect with hiring managers",
+        "sign up for linkedin",
+        "sign up for a linkedin account"
       ]
     },
     {
@@ -5233,7 +5248,12 @@
         "self-paced career course",
         "without a mentor",
         "without a group",
-        "at my own pace"
+        "at my own pace",
+        "sign up",
+        "sign me up",
+        "how do i enroll",
+        "how do i register",
+        "enroll me"
       ]
     },
     {
