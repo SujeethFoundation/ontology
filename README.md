@@ -2,23 +2,10 @@
 
 Python Azure Functions v2 API. `ontology/ontology.json` is the canonical source for ontology concepts, relationships, rules, terminology, Dataverse mappings, program structure, and domain governance.
 
-## Platform architecture
+## Documentation
 
-The Sujeeth Foundation helps college students network into their first job through Career Circles, a six-week mentorship program. Students, mentors and partners use two front ends, the static site at sujeeth.org and a Power Pages portal, both on one Dataverse environment. Azure Function apps add chat, knowledge search, payments, short links and texting. The Dataverse side (Base Camp, circles, book requests, surveys, credentials, the Career Ascent course) ships as Dataverse solutions and has no repo.
-
-| Repo (README) | Role |
-|---|---|
-| [`sujeethfoundation.github.io`](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/README.md) | Website at sujeeth.org, wiki, Discussions, course player and Power Pages CSS |
-| [`chat`](https://github.com/SujeethFoundation/chat/blob/main/README.md) | Chat API behind the site's assistant widget |
-| [`mcp`](https://github.com/SujeethFoundation/mcp/blob/main/README.md) | MCP server (Career Compass) that AI assistants use to search Foundation knowledge |
-| [`ontology`](https://github.com/SujeethFoundation/ontology/blob/main/README.md) | Concept graph and governance: concepts, approved domains, Feelings API |
-| [`websearch`](https://github.com/SujeethFoundation/websearch/blob/main/README.md) | Crawler and hybrid search over ontology-approved websites |
-| [`wikisearch`](https://github.com/SujeethFoundation/wikisearch/blob/main/README.md) | Keyword search over the GitHub wiki |
-| [`payments`](https://github.com/SujeethFoundation/payments/blob/main/README.md) | PayPal checkout and webhook for online courses |
-| [`shortener`](https://github.com/SujeethFoundation/shortener/blob/main/README.md) | Link shortener for go.sujeeth.org |
-| [`acs-sms-bot`](https://github.com/SujeethFoundation/acs-sms-bot/blob/main/readme.md) | Texting through Azure Communication Services |
-
-Architecture docs, in the website repo's `architecture/` folder: [platform architecture](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/architecture/platform-architecture.md) (repos, Azure apps, how they connect), [data model and portal](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/architecture/platform-data-model-and-portal.md) (Dataverse tables, solutions, Power Pages) and [business architecture](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/architecture/business-architecture.md) (vision, assumptions, tests). This block is the same in every repo's README; the canonical copy is in the platform architecture doc.
+This repo follows the [Sujeeth Foundation documentation standard](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/docs/github.md).
+The platform map is in the [platform architecture doc](https://github.com/SujeethFoundation/sujeethfoundation.github.io/blob/main/docs/platform-architecture.md).
 
 **This repo:** the source of truth the other services read. "What this app does" below lists who reads it and how.
 
@@ -133,6 +120,15 @@ The 326 emotion-to-framework `illustrates` edges remain in the ontology and rema
 
 **In the MCP server:** the resolver asks the model to identify feelings and one intent, and `mcp_server.py` skips edges marked `general_search_expand=false` or `search_expansion=feelings_api_only` when it expands concepts for generic search (`is_feelings_api_only_edge`, with tests in `mcp/tests/test_feelings_routing.py`). After the model names the feelings, `add_feelings_frameworks` calls `POST /api/ontology/feelings/resolve`, appends the ranked frameworks to the matched concepts, and returns the route (frameworks and guardrails, or a degraded flag if the call fails) in the search response. Websearch does not need these flags, because the MCP does the expansion.
 
+## Settings
+
+The function app reads no settings of its own beyond the ones Azure sets. The weekly feedback job (`tools/ontology_miner.py`) reads the settings in the table under Weekly ontology feedback, and these two, which have defaults:
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `OUTCOME_LOG_TABLE` | `mcpoutcomes` | Table the job reads question outcomes from |
+| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | `sf-embeddings` | Embedding deployment the job uses |
+
 ## Weekly ontology feedback
 
 Every Monday a GitHub Action (`.github/workflows/ontology_feedback.yml`, script `tools/ontology_miner.py`) reads the previous
@@ -189,3 +185,14 @@ repo next to this one, and run `python tools/ontology_miner.py --mcp-path ../mcp
 ## Governance and deployment
 Edit `ontology/ontology.json`, increment `ontology_version`, review, test, and deploy. Do not expose write endpoints. The crawler should periodically retrieve manifests and reconcile indexed content when domains are disabled or policies change. Crawl size limits are not set in the ontology; the websearch app's `MAX_PAGES_PER_DOMAIN` setting controls them, and the ontology only decides which domains may be crawled. Confirm domain ownership, relevance, public access, robots.txt, and site terms before production crawling. Never crawl private/authenticated content without explicit authorization.
 
+## Seams
+
+Every connection this repo has with another part of the platform. The standard keeps the cross-repo table.
+
+| Direction | Other side | How | Contract lives in |
+|---|---|---|---|
+| Called by | `mcp` | Slim catalog `/api/ontology/catalog` and the Feelings API | Routes; CHANGELOG (1.15.15: deploy mcp first) |
+| Called by | `websearch` | `/api/ontology/crawl-manifest`, `/api/ontology/search-manifest` | Routes |
+| Copied by | `chat` | Nightly copy of `ontology/ontology.json` from `main`, or the slim catalog | The chat README (Ontology copy) |
+| Reads | `mcp` outcome tables and `websearch` | Weekly feedback workflow opens one pull request | Weekly ontology feedback |
+| Mirrors | Dataverse tables, by name | `dataverse-mappings` and `schema-gaps` routes. Nothing enforces the pairing | `docs/dataverse.md` in the website repo |
