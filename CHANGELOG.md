@@ -2,6 +2,13 @@
 
 Release notes moved out of the README. They are in the order changes were made, not strictly by version number. The current version is in `ontology/ontology.json`.
 
+## Version 1.15.16 changes
+
+- **A bare "how do I sign up" now finds Career Ascent.** Before, a visitor on the chat bot who asked "How should I sign up" matched no concept, so MCP returned `out_of_scope` and the bot gave the off-topic refusal. `career_ascent` now has generic sign-up phrases ("sign up", "sign me up", "how do i enroll", "how do i register", "enroll me"), the same destination as the existing Career Circles sign-up phrases.
+- **Mentor, volunteer, donor and school sign-ups stay with their own concepts.** MCP drops a short phrase that sits inside another concept's longer phrase, so "sign up to mentor / as a mentor / to be a mentor" on `career_mentor`, the volunteer and donation equivalents, and "sign up my school" on `partnership` keep those questions off Career Ascent. "sign up for LinkedIn" is on `linkedin_profile` for the same reason.
+- **Known gap:** "sign up for the newsletter" also matches Career Ascent, since the ontology has no newsletter concept.
+- Regression and negative cases added for these questions. Version bump so MCP's cached plans are not served under 1.15.15.
+
 ## Version 1.15.15 changes: slim catalog version 2
 
 - **Feelings-only edges are compact in the slim catalog.** The 326 Feelings-API-only `illustrates` edges were a third of `/api/ontology/catalog`, though no matching code reads more than their two ends. Catalog version 2 sends them as `feelings_api_edges` (`[subject, object]` pairs) and their intent vocabulary as `feeling_intents`. The slim catalog drops from about 264 KB to 210 KB. The full ontology and the Feelings API are unchanged.
